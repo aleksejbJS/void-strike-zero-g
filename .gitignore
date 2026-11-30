@@ -33,3 +33,7 @@ dist-ssr
 .playwright-mcp/
 *.blend1
 __pycache__/
+
+# Playwright smoke test output
+test-results/
+playwright-report/

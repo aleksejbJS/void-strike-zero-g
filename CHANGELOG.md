@@ -1,5 +1,21 @@
 # Void Strike: Zero-G - Changelog
 
+## Version 0.5.3 (2026-11-30)
+
+No gameplay change. Spec: `docs/plans/2026-11-30-quality-gate-spec.md` (from an external review).
+
+### ✅ Quality gate (PR #46)
+- CI (`.github/workflows/ci.yml`) on every pull request and push to `main`: client (tsc, lint errors, tests, build), server (tsc, tests), smoke (below)
+- Root Vitest skips `server/` and `.claude/` (other worktrees ran every test twice); `server/` has its own Vitest config and a real `test` script; new scripts `test:server`, `test:all`, `typecheck`, `smoke`
+- Vitest 1.6 → 3.2 (matches Vite 6); `tsc --noEmit` is clean for client and server
+- ESLint 9 flat config (`eslint.config.js`): the old `.eslintrc.json` was ignored, so lint never ran. Rules that already had violations are warnings with their baseline counts (`BASELINE_VIOLATIONS`)
+- Removed the unused `src/game/systems/matchmaking.ts`; server `body-parser` 2.4.0
+
+### 🧩 GameCanvas split (PR #47)
+- `src/components/GameCanvas.tsx` 1126 → 158 lines: it creates a `GameSession` (`src/game/session/gameSession.ts`) on mount and disposes it on unmount. The session owns the Pixi app, the connection (`onlineSession.ts`), input (`inputController.ts`, `sessionControls.ts`, `stickAim.ts`), the frame loop (`frameLoop.ts`, `offlineStep.ts`), the HUD pushes (`hudBridge.ts`, `hungerHudFrame.ts`) and the offline level (`initLevel.ts`). React hooks in `src/components/game/`
+- Browser smoke test (`npm run smoke`, Playwright 1.57, `e2e/`): offline Deathmatch, Gun Game, Hunger Games, `#range` and a browser-hosted game boot, move, tick and leave without errors; a second match starts clean. The match is read through the dev-only `window.__voidStrikeTest` handle (absent from production builds). CI runs it on Ubuntu 24.04
+- Fixes: the Gun Game HUD reset never fired (stale React state in the loop); the mute flag was synced by two identical effects
+
 ## Version 0.5.2 (2026-11-20)
 
 ### Last Stop
