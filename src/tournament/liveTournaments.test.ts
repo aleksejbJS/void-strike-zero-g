@@ -31,8 +31,8 @@ afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe('subscribeTournament', () => {
     it('two subscribers share one first read and one feed; the last one out stops it', async () => {
-        const a = vi.fn<[LiveTournament], void>();
-        const b = vi.fn<[LiveTournament], void>();
+        const a = vi.fn<(tournament: LiveTournament) => void>();
+        const b = vi.fn<(tournament: LiveTournament) => void>();
         const stopA = subscribeTournament(T_ID, a);
         await flush();
         const stopB = subscribeTournament(T_ID, b);
@@ -72,7 +72,7 @@ describe('subscribeTournament', () => {
     });
 
     it('a lobby re-read that answers after a newer feed snapshot is dropped', async () => {
-        const listener = vi.fn<[LiveTournament], void>();
+        const listener = vi.fn<(tournament: LiveTournament) => void>();
         const stop = subscribeTournament(T_ID, listener);
         await flush();
         let answer!: (s: TournamentSnapshot) => void;
@@ -87,7 +87,7 @@ describe('subscribeTournament', () => {
 
     it('a failed lobby re-read is logged and the copy kept', async () => {
         const warned = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        const listener = vi.fn<[LiveTournament], void>();
+        const listener = vi.fn<(tournament: LiveTournament) => void>();
         const stop = subscribeTournament(T_ID, listener);
         await flush();
         vi.mocked(loadSnapshot).mockRejectedValue(new Error('offline'));

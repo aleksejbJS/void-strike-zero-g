@@ -28,7 +28,7 @@ export const step = () => act(() => { frames.splice(0).forEach(f => f(performanc
 export const lastSocket = () => sockets[sockets.length - 1];
 
 export const mountTile = (props: { audible?: boolean; expanded?: boolean } = {}) => {
-    const onStatus = vi.fn<[TileStatus], void>();
+    const onStatus = vi.fn<(status: TileStatus) => void>();
     const onScore = vi.fn();
     const ui = (p: typeof props) => (
         <MatchTile peerId="host-1" audible={p.audible ?? false} expanded={p.expanded ?? false} onStatus={onStatus} onScore={onScore} />
