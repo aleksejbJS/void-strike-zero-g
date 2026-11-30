@@ -23,6 +23,13 @@ describe('HudBridge', () => {
         bridge.gunGame(state, 'me');
         bridge.gunGame(state, 'me');
         expect(s.gunGameWinner).toHaveBeenCalledOnce();
+        // A match that is not Gun Game clears both, once
+        state.mode = GameMode.DEATHMATCH;
+        bridge.gunGame(state, 'me');
+        bridge.gunGame(state, 'me');
+        expect(s.gunGameStatus).toHaveBeenLastCalledWith(null);
+        expect(s.gunGameWinner).toHaveBeenLastCalledWith(null);
+        expect(s.gunGameStatus).toHaveBeenCalledTimes(2);
     });
 
     it('refreshes the throttled HUD at most every 150 ms', () => {

@@ -17,8 +17,8 @@ export interface DebugStats { fps: number; tps: number }
 export interface HudSink {
     objective(objective: Objective | null): void;
     matchHud(hud: MatchHud | null): void;
-    gunGameStatus(status: GunGameStatus): void;
-    gunGameWinner(name: string): void;
+    gunGameStatus(status: GunGameStatus | null): void;
+    gunGameWinner(name: string | null): void;
     debugStats(stats: DebugStats | null): void;
     hunger(frame: HungerHudFrame): void;
 }
@@ -52,9 +52,14 @@ export class HudBridge {
         this.sink.hunger(hungerHudFrame(state, localId, now));
     }
 
-    /** Gun Game ladder progress and the winner, once. */
+    /** Gun Game ladder progress and the winner, once; cleared (once) when the match is not Gun Game. */
     gunGame(state: GameState, localId: string): void {
         if (state.mode !== GameMode.GUN_GAME) {
+            if (this.gunGameKey || this.gunGameEnded) {
+                this.gunGameKey = '';
+                this.sink.gunGameStatus(null);
+                this.sink.gunGameWinner(null);
+            }
             this.gunGameEnded = false;
             return;
         }
