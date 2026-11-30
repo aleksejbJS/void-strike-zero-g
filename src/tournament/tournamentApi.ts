@@ -41,13 +41,14 @@ function client(): SupabaseClient {
 /** Runs one request; a returned error, a thrown fetch failure and a missing client all become TournamentErrors. */
 async function request(context: string, run: (db: SupabaseClient) => PromiseLike<{ data: unknown; error: unknown }>): Promise<unknown> {
     const db = client();
+    let result: { data: unknown; error: unknown };
     try {
-        const { data, error } = await run(db);
-        if (error) throw error;
-        return data;
+        result = await run(db);
     } catch (error) {
         throw toTournamentError(error, context);
     }
+    if (result.error) throw toTournamentError(result.error, context);
+    return result.data;
 }
 
 const rpc = (name: string, params: Record<string, unknown>) => request(name, (db) => db.rpc(name, params));

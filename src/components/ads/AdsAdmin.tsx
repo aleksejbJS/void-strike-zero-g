@@ -73,7 +73,7 @@ export const AdsAdmin: React.FC = () => {
                             if (f) upload(f).catch(err => setNotice(`Не удалось прочитать файл: ${(err as Error).message}`));
                             e.target.value = '';
                         }} />
-                    <button type="button" onClick={reset} className={`${BUTTON} border-bay-plate bg-transparent hover:bg-bay-steel`}>Сбросить черновик</button>
+                    <button type="button" onClick={() => { reset().catch(err => setNotice(`Не удалось сбросить черновик: ${(err as Error).message}`)); }} className={`${BUTTON} border-bay-plate bg-transparent hover:bg-bay-steel`}>Сбросить черновик</button>
                     <label className="flex items-center gap-2 text-sm">
                         Обновлять баннер не чаще, чем раз в
                         <input type="number" min={30} step={10} value={config.refreshSec}

@@ -34,39 +34,39 @@ describe('MatchTile status', () => {
         expect(lastStatus()).toBe('connecting');
     });
 
-    it('goes live once the host lets it watch', async () => {
+    it('goes live once the host lets it watch', () => {
         const { lastStatus } = mountTile();
-        await hostAccepts([at('a', 100)]);
+        hostAccepts([at('a', 100)]);
         expect(lastStatus()).toBe('live');
     });
 
-    it('shows full when the match has no room for another spectator', async () => {
+    it('shows full when the match has no room for another spectator', () => {
         const { lastStatus } = mountTile();
-        await fire(MSG.JOIN_REJECTED, { reason: 'spectators_full' });
+        fire(MSG.JOIN_REJECTED, { reason: 'spectators_full' });
         expect(lastStatus()).toBe('full');
     });
 
-    it('says the match ended when the link closes after the final whistle', async () => {
+    it('says the match ended when the link closes after the final whistle', () => {
         const { lastStatus } = mountTile();
-        await hostAccepts([at('a', 100)], Date.now() + 5000);
-        await step();
-        await fire('disconnect'); // must not throw
+        hostAccepts([at('a', 100)], Date.now() + 5000);
+        step();
+        fire('disconnect'); // must not throw
         expect(lastStatus()).toBe('ended');
     });
 
-    it('says the host left when the link closes mid-match', async () => {
+    it('says the host left when the link closes mid-match', () => {
         const { lastStatus } = mountTile();
-        await hostAccepts([at('a', 100)]);
-        await step();
-        await fire('disconnect'); // must not throw
+        hostAccepts([at('a', 100)]);
+        step();
+        fire('disconnect'); // must not throw
         expect(lastStatus()).toBe('host_left');
     });
 
-    it('closes the link as soon as it ends, and only once', async () => {
+    it('closes the link as soon as it ends, and only once', () => {
         const dispose = vi.spyOn(SpectatorSession.prototype, 'dispose');
         const { unmount } = mountTile();
-        await hostAccepts();
-        await fire('disconnect');
+        hostAccepts();
+        fire('disconnect');
         expect(dispose).toHaveBeenCalledTimes(1);
         unmount();
         expect(dispose).toHaveBeenCalledTimes(1);
@@ -108,14 +108,14 @@ describe('MatchTile teardown and sound', () => {
         expect(view.render).not.toHaveBeenCalled();
     });
 
-    it('never plays a sound while not audible', async () => {
+    it('never plays a sound while not audible', () => {
         const { rerenderWith } = mountTile({ audible: false });
-        await hostAccepts();
-        await fire(MSG.EVENTS, [{ type: 'SOUND', sound: 'shoot', subtype: 'rocket' }]);
+        hostAccepts();
+        fire(MSG.EVENTS, [{ type: 'SOUND', sound: 'shoot', subtype: 'rocket' }]);
         expect(playSound).not.toHaveBeenCalled();
 
         rerenderWith({ audible: true });
-        await fire(MSG.EVENTS, [{ type: 'SOUND', sound: 'shoot', subtype: 'rocket' }]);
+        fire(MSG.EVENTS, [{ type: 'SOUND', sound: 'shoot', subtype: 'rocket' }]);
         expect(playSound).toHaveBeenCalledTimes(1);
         expect(playSound).toHaveBeenCalledWith('shoot', 'rocket');
     });

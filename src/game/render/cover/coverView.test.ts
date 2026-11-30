@@ -49,8 +49,8 @@ describe('CoverView', () => {
         const { view, sprites } = setup();
         view.sync([piece('a', 'wood', 123)], 0);
         const root = sprites()[0].parent;
-        expect(root.position.x).toBe(123);
-        expect(root.position.y).toBe(500);
+        expect(root?.position.x).toBe(123);
+        expect(root?.position.y).toBe(500);
     });
 
     it('stays behind everything else in its layer', () => {

@@ -1,5 +1,15 @@
 # Void Strike: Zero-G - Changelog
 
+## Version 0.5.6 (2026-11-30)
+
+No gameplay change.
+
+### 🔒 Strict TypeScript
+- `@types/react` and `@types/react-dom` added. Without them every JSX element and component prop was `any`, so the UI was never type-checked; this is where the ~2,200 strict-mode errors came from
+- `"strict": true` in `tsconfig.json` (the server already was); 4 errors fixed: the session's `t` uses the shared `Translate` type, `rangeLegend` accepts `null` (it always did at runtime), two null checks in a test
+- Lint sees real types now: warnings 7.5k → 1.8k, baseline counts in `eslint.config.js` refreshed
+- New lint errors fixed: MatchTile tests no longer `await` synchronous `act` helpers (async `act` calls kept); "Reset draft" in the ads admin reports a failed reload; `tournamentApi` `request()` converts a returned error without throwing a non-Error
+
 ## Version 0.5.5 (2026-11-30)
 
 No gameplay or look change. Spec and measurements: `docs/plans/2026-11-30-menu-assets-spec.md`.

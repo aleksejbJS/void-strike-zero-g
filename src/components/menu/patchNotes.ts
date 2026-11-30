@@ -35,6 +35,9 @@ const BLAST = shots('blast');
 
 export const PATCH_NOTES: Record<Language, PatchNote[]> = {
     en: [
+        { version: '0.5.6', date: 'Nov 30, 2026', points: [
+            'Under the hood: the menus and the match screen are now checked for coding mistakes automatically before every update, like the rest of the game.',
+        ] },
         { version: '0.5.5', date: 'Nov 30, 2026', points: [
             'The game loads much faster: the menu downloads about 2 MB instead of 14 MB, and on a slow mobile connection a match starts in about 10 seconds instead of a minute and a half.',
         ] },
@@ -323,6 +326,9 @@ export const PATCH_NOTES: Record<Language, PatchNote[]> = {
         ] },
     ],
     ru: [
+        { version: '0.5.6', date: '30.11.2026', points: [
+            'Под капотом: меню и экран матча теперь, как и остальная игра, автоматически проверяются на ошибки в коде перед каждым обновлением.',
+        ] },
         { version: '0.5.5', date: '30.11.2026', points: [
             'Игра грузится намного быстрее: меню скачивает около 2 МБ вместо 14, а на медленном мобильном интернете матч стартует примерно за 10 секунд вместо полутора минут.',
         ] },
