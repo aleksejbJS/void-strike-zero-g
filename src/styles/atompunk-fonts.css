@@ -1,21 +1,21 @@
 /* Local variable fonts cover Latin and Cyrillic without per-glyph fallback. */
 @font-face {
     font-family: 'Oswald';
-    src: url('/assets/fonts/Oswald-Variable.ttf') format('truetype');
+    src: url('/assets/fonts/Oswald-Variable.woff2') format('woff2');
     font-style: normal;
     font-weight: 200 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'Roboto Condensed';
-    src: url('/assets/fonts/RobotoCondensed-Variable.ttf') format('truetype');
+    src: url('/assets/fonts/RobotoCondensed-Variable.woff2') format('woff2');
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
 }
 @font-face {
     font-family: 'Roboto Condensed';
-    src: url('/assets/fonts/RobotoCondensed-Italic-Variable.ttf') format('truetype');
+    src: url('/assets/fonts/RobotoCondensed-Italic-Variable.woff2') format('woff2');
     font-style: italic;
     font-weight: 100 900;
     font-display: swap;

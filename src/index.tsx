@@ -10,6 +10,8 @@ import App from './App';
 import { UIProvider } from './store/uiStore';
 import { AccountProvider } from './account/AccountProvider';
 import { migrateStoredRobotLook } from './account/robotColorMigration';
+// Last on purpose: Tailwind must come after every app stylesheet (see tailwind.css)
+import './styles/tailwind.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
