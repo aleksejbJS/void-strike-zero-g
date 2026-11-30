@@ -1,5 +1,17 @@
 # Void Strike: Zero-G - Changelog
 
+## Version 0.5.5 (2026-11-30)
+
+No gameplay or look change. Spec and measurements: `docs/plans/2026-11-30-menu-assets-spec.md`.
+
+### ⚡ Faster loading
+- Menu depth textures are WebP (q82, same resolution) instead of PNG: 11.7 MB → 1.3 MB. They were downloaded at startup and blocked the match assets on slow connections
+- Logo resized to 1086×362 (shown at most 136 px tall): 501 KB → 114 KB
+- Menu fonts (Oswald, Roboto Condensed) ship as WOFF2 subsets (Latin, Cyrillic, UI symbols; all weights): 909 KB → 286 KB. Rebuild command in `public/assets/fonts/SOURCES.txt`
+- Tailwind is compiled at build time (`tailwind.config.js`, `postcss.config.js`, `src/styles/tailwind.css`) instead of the play CDN script: no 124 KB runtime compiler and no in-browser class generation. Pinned to 3.4.17, the version the CDN served; the sheet is imported last so the cascade order is unchanged
+- Side effect: opening "What's new" no longer scrolls the menu behind it on short screens (the CDN styled the panel a moment late)
+- Emulated mid phone (4× CPU, ~9 Mbps): menu fully loaded 27 s → 6 s. Weak phone (6× CPU, ~1.6 Mbps): match HUD 90 s → 10 s after START MATCH
+
 ## Version 0.5.4 (2026-11-30)
 
 ### 🧹 Unhandled promises
