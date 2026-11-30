@@ -3,12 +3,12 @@
 
 import { expect, type Page } from '@playwright/test';
 
-/** Page errors and console errors; console warnings are not failures. */
-export const watchErrors = (page: Page): string[] => {
+/** Page errors and console errors; console warnings are not failures. `ignore` skips matching console errors. */
+export const watchErrors = (page: Page, ignore?: RegExp): string[] => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(`page: ${error.message}`));
     page.on('console', message => {
-        if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+        if (message.type() === 'error' && !ignore?.test(message.text())) errors.push(`console: ${message.text()}`);
     });
     return errors;
 };
@@ -19,6 +19,14 @@ export const startOfflineMatch = async (page: Page, modeTile?: string) => {
     if (modeTile) await page.getByRole('button', { name: modeTile }).click();
     await page.getByText('PLAY VS BOTS').click();
     await page.getByRole('button', { name: 'START MATCH' }).click();
+    await expectMatchRunning(page);
+};
+
+/** Menu → Create game and get a link → fighter setup → Create game: this browser hosts the room. */
+export const startHostedMatch = async (page: Page) => {
+    await page.goto('/');
+    await page.getByText('CREATE GAME AND GET A LINK').click();
+    await page.getByRole('button', { name: /^create game$/i }).click();
     await expectMatchRunning(page);
 };
 

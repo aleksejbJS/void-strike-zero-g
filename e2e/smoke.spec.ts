@@ -4,7 +4,7 @@
 
 import { expect, test } from '@playwright/test';
 import {
-    expectKeyMovesFighter, expectMatchRunning, expectSimulationTicking, leaveMatch, startOfflineMatch, watchErrors,
+    expectKeyMovesFighter, expectMatchRunning, expectSimulationTicking, leaveMatch, startHostedMatch, startOfflineMatch, watchErrors,
 } from './smokeKit';
 
 const MODES = [
@@ -17,8 +17,9 @@ for (const mode of MODES) {
     test(`${mode.name}: boots, ticks, moves, leaves`, async ({ page }) => {
         const errors = watchErrors(page);
         await startOfflineMatch(page, mode.tile);
-        await expectSimulationTicking(page);
+        // Movement first: in Hunger Games there is no respawn, and bots can kill an idle fighter after ~10 s
         await expectKeyMovesFighter(page);
+        await expectSimulationTicking(page);
         await leaveMatch(page);
         expect(errors).toEqual([]);
     });
@@ -42,5 +43,16 @@ test('a second match after leaving the first starts clean', async ({ page }) => 
     await expectMatchRunning(page);
     await expectSimulationTicking(page);
     await expectKeyMovesFighter(page);
+    expect(errors).toEqual([]);
+});
+
+test('hosted game: joins its own room, ticks, moves, leaves', async ({ page }) => {
+    // The invite link needs the public PeerJS server: its connection errors are not this test's concern
+    const errors = watchErrors(page, /peer/i);
+    await startHostedMatch(page);
+    expect(await page.evaluate(() => window.__voidStrikeTest!.localId())).not.toBe('player'); // joined the room
+    await expectKeyMovesFighter(page);
+    await expectSimulationTicking(page);
+    await leaveMatch(page);
     expect(errors).toEqual([]);
 });
