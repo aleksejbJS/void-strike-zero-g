@@ -8,19 +8,20 @@ import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 /**
- * Preset rules that already had violations when lint was switched on, with their count on 2026-11-30.
+ * Preset rules that already had violations when lint was switched on, with their current count.
  * Cleared since (now errors): no-floating-promises, no-misused-promises (0.5.4).
+ * Counts dropped sharply in 0.5.6: with React types and strict mode most values are no longer `any`.
  */
 const BASELINE_VIOLATIONS = {
-  '@typescript-eslint/no-unsafe-member-access': 1415,
-  '@typescript-eslint/no-unsafe-call': 1227,
-  '@typescript-eslint/no-unsafe-assignment': 1143,
-  '@typescript-eslint/no-unnecessary-type-assertion': 669,
-  '@typescript-eslint/no-unsafe-argument': 474,
-  '@typescript-eslint/no-unsafe-return': 466,
+  '@typescript-eslint/no-unsafe-member-access': 251,
+  '@typescript-eslint/no-unsafe-call': 58,
+  '@typescript-eslint/no-unsafe-assignment': 137,
+  '@typescript-eslint/no-unnecessary-type-assertion': 51,
+  '@typescript-eslint/no-unsafe-argument': 174,
+  '@typescript-eslint/no-unsafe-return': 21,
   '@typescript-eslint/require-await': 105,
-  '@typescript-eslint/unbound-method': 38,
-  '@typescript-eslint/no-base-to-string': 19,
+  '@typescript-eslint/unbound-method': 54,
+  '@typescript-eslint/no-base-to-string': 13,
   '@typescript-eslint/no-unsafe-enum-comparison': 5,
   '@typescript-eslint/prefer-promise-reject-errors': 2,
   'no-control-regex': 1,

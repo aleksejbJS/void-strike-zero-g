@@ -17,8 +17,8 @@ import type { TournamentMatchSignals } from '../../components/hud/useTournamentM
 import { openTournamentNet } from '../../components/hud/tournamentNet';
 import { withTournamentSignals } from '../../components/hud/tournamentSessionCallbacks';
 import { effectiveMapFor } from './initLevel';
+import type { Translate } from '../../components/menu/types';
 
-type Translate = (key: string) => string;
 
 export interface OnlineSetup {
     networkMode: NetworkMode;

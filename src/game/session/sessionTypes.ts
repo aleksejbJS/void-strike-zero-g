@@ -10,6 +10,7 @@ import type { RangeState } from '../range/rangeState';
 import type { LocalLook } from './initLevel';
 import type { HudSink } from './hudBridge';
 import type { StoreHud } from './frameLoop';
+import type { Translate } from '../../components/menu/types';
 
 /** Everything the session tells the React HUD. */
 export interface SessionHud extends HudSink {
@@ -21,7 +22,7 @@ export interface SessionHud extends HudSink {
     /** Online: the room's mode, once joined. */
     onlineMode(mode: GameMode): void;
     inviteLink(link: string): void;
-    rangeLegend(range: RangeState): void;
+    rangeLegend(range: RangeState | null): void;
     touchSticks(sticks: TouchSticksState): void;
     /** An offline level was (re)built: per-round HUD state starts over. */
     levelBuilt(mode: GameMode): void;
@@ -38,7 +39,7 @@ export interface GameSessionOptions {
     local: LocalLook;
     tournament: { run: TournamentMatchRun; signals: TournamentMatchSignals } | null;
     mobile: boolean;
-    t: (key: string) => string;
+    t: Translate;
     muted(): boolean;
     /** Shared with the React hooks that read the match (rewards, stats, tournament). */
     state: { current: GameState };
