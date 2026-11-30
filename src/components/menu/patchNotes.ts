@@ -35,6 +35,9 @@ const BLAST = shots('blast');
 
 export const PATCH_NOTES: Record<Language, PatchNote[]> = {
     en: [
+        { version: '0.5.4', date: 'Nov 30, 2026', points: [
+            'Fixed a rare error on the fighter setup screen when a match was started quickly.',
+        ] },
         { version: '0.5.3', date: 'Nov 30, 2026', points: [
             'Under the hood: the match screen was rebuilt from one huge file into small parts, so new features and fixes break less.',
             'Every update is now tested automatically before it goes live: a robot starts Deathmatch, Gun Game, Hunger Games and a hosted game in a real browser and plays each for a few seconds.',
@@ -317,6 +320,9 @@ export const PATCH_NOTES: Record<Language, PatchNote[]> = {
         ] },
     ],
     ru: [
+        { version: '0.5.4', date: '30.11.2026', points: [
+            'Исправлена редкая ошибка экрана настройки бойца при быстром старте матча.',
+        ] },
         { version: '0.5.3', date: '30.11.2026', points: [
             'Под капотом: экран матча разобран из одного огромного файла на небольшие части — новые функции и исправления будут реже что-то ломать.',
             'Каждое обновление теперь проверяется автоматически перед выходом: робот запускает Deathmatch, Gun Game, Hunger Games и игру по ссылке в настоящем браузере и играет в каждом несколько секунд.',

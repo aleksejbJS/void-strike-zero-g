@@ -53,7 +53,7 @@ export const releaseThumbnails = () => {
     if (users > 0) return;
     clearTimeout(releaseTimer);
     releaseTimer = setTimeout(() => {
-        if (users > 0 || !shared) return;
+        if (users > 0 || shared === null) return;
         destroyShared(shared);
         shared = null;
     }, RELEASE_DELAY_MS);
@@ -61,19 +61,26 @@ export const releaseThumbnails = () => {
 
 /** Picture of every option of `slot` on top of `base`, as data URLs keyed by part id. Rejects if Pixi fails. */
 export const renderThumbnails = async (slot: Slot, base: FighterBuild, colors: SetupColors): Promise<Record<string, string>> => {
-    shared ??= create();
-    const { app, weapon } = await shared;
-    const out: Record<string, string> = {};
-    for (const { id, build } of thumbnailBuilds(slot, base)) {
-        const art = thumbnailArt(slot, build, colors, weapon);
-        let pending: Promise<string>;
-        try {
-            // Pixels are read synchronously; only the PNG encoding is awaited, so the art can go right away
-            pending = app.renderer.extract.base64({ target: art, frame: FRAME, resolution: PIXEL_RATIO });
-        } finally {
-            art.destroy({ children: true, context: true });
+    // A render in progress holds the renderer too: its tile list can leave mid-way (Start match),
+    // and the release timer must not destroy the app between two pictures
+    acquireThumbnails();
+    try {
+        shared ??= create();
+        const { app, weapon } = await shared;
+        const out: Record<string, string> = {};
+        for (const { id, build } of thumbnailBuilds(slot, base)) {
+            const art = thumbnailArt(slot, build, colors, weapon);
+            let pending: Promise<string>;
+            try {
+                // Pixels are read synchronously; only the PNG encoding is awaited, so the art can go right away
+                pending = app.renderer.extract.base64({ target: art, frame: FRAME, resolution: PIXEL_RATIO });
+            } finally {
+                art.destroy({ children: true, context: true });
+            }
+            out[id] = await pending;
         }
-        out[id] = await pending;
+        return out;
+    } finally {
+        releaseThumbnails();
     }
-    return out;
 };

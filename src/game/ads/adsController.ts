@@ -46,11 +46,13 @@ export const createAdsController = (host: HTMLElement, configUrl: string): AdsCo
             : null;
     };
 
-    loadAdConfig(configUrl).then(c => {
-        if (destroyed) return;
-        config = c;
-        rebuild();
-    });
+    loadAdConfig(configUrl)
+        .then(c => {
+            if (destroyed) return;
+            config = c;
+            rebuild();
+        })
+        .catch(err => console.warn('Ads disabled: could not build the ad places', err)); // loading itself never rejects
 
     return {
         attach(next) { scene = next; rebuild(); },

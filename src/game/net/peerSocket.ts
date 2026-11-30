@@ -3,6 +3,7 @@
 
 import Peer, { DataConnection } from 'peerjs';
 import { EmitterSocket, isWireMessage } from './sessionSocket';
+import { sendOverPeer } from './peerSend';
 
 /** Human-readable reason for a PeerJS failure. */
 export const describePeerError = (err: { type?: string; message?: string }): string => {
@@ -28,7 +29,7 @@ export class PeerSocket extends EmitterSocket {
     }
 
     emit(event: string, data?: unknown) {
-        if (this.conn?.open) this.conn.send({ event, data });
+        if (this.conn?.open) sendOverPeer(this.conn, { event, data });
     }
 
     disconnect() {

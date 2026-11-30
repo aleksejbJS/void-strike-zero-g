@@ -85,10 +85,10 @@ export function createSync(api: AccountApi, opts: { debounceMs?: number } = {}):
         timers.delete(userId);
         if (disposed) return Promise.resolve(false); // the session is over: nothing more goes to this account
         const inFlight = running.get(userId);
-        if (!inFlight) return startFlush(userId);
+        if (inFlight === undefined) return startFlush(userId);
         // The flight under way may have read local before its latest change: wait for it, then run once more.
         let next = queued.get(userId);
-        if (!next) {
+        if (next === undefined) {
             next = inFlight.then(() => {
                 queued.delete(userId);
                 if (disposed) {

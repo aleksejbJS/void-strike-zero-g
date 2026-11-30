@@ -16,7 +16,7 @@ export const generateAssets = async (): Promise<Record<string, Texture>> => {
     }
 
     // If already loading, return the same promise
-    if (loadingPromise) {
+    if (loadingPromise !== null) {
         return loadingPromise;
     }
 
