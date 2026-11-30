@@ -161,5 +161,7 @@ describe('broad phase', () => {
         }
         // The corpses really did meet the field's platforms, not only the floor
         expect(touched).toBeGreaterThan(100);
-    });
+        // ~15 s: the reference steps every corpse against all 600 platforms (the broad phase itself takes ~0.4 s).
+        // Vitest 3 fails a synchronous test that overruns its limit; Vitest 1 silently let it pass.
+    }, 60_000);
 });

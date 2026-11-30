@@ -19,8 +19,8 @@ export interface SyncHarness {
     readonly sync: Sync;
     readonly store: Record<string, string>;
     readonly warn: Mock;
-    readonly fetchSnapshot: Mock<[string], Promise<PlayerSnapshot | null>>;
-    readonly saveSnapshot: Mock<[string, PlayerSnapshot], Promise<void>>;
+    readonly fetchSnapshot: Mock<(id: string) => Promise<PlayerSnapshot | null>>;
+    readonly saveSnapshot: Mock<(id: string, snapshot: PlayerSnapshot) => Promise<void>>;
     /** The localStorage method mocks, to make storage fail or to count writes. */
     storageMocks(): Record<'getItem' | 'setItem' | 'removeItem', Mock>;
     /** The snapshot passed to the n-th saveSnapshot call. */
