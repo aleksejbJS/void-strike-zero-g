@@ -1,0 +1,5 @@
+/* Imported last in index.tsx: the play CDN injected its sheet after the app CSS,
+   so Tailwind (preflight included) keeps winning ties exactly as before. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
