@@ -1,0 +1,66 @@
+name: CI
+
+# The quality gate: every pull request (and every push to main) must typecheck, lint, pass the tests and build.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint (errors only; warnings are the known baseline)
+        run: npm run lint -- --quiet
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+
+      # The server imports the shared simulation from src/, whose dependencies come from the root install
+      - name: Install (root + server)
+        run: |
+          npm ci
+          npm ci --prefix server
+
+      - name: Typecheck
+        run: npm --prefix server run typecheck
+
+      - name: Test
+        run: npm run test:server
