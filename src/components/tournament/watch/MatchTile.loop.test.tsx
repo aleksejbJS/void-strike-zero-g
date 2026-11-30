@@ -26,29 +26,29 @@ describe('MatchTile frame loop', () => {
     it('draws the watched world into its own view every frame', async () => {
         mountTile();
         await ready();
-        await hostAccepts([at('a', 100)]);
-        await step();
+        hostAccepts([at('a', 100)]);
+        step();
         expect(view.render).toHaveBeenCalledTimes(1);
         const [state] = view.render.mock.calls[0];
         expect(state.players.map((p: { id: string }) => p.id)).toEqual(['a']);
-        await step();
+        step();
         expect(view.render).toHaveBeenCalledTimes(2);
     });
 
     it('reports the score only when it changes', async () => {
         const { onScore } = mountTile();
         await ready();
-        await hostAccepts([at('a', 0, 1), at('b', 0, 0)]);
-        await step();
+        hostAccepts([at('a', 0, 1), at('b', 0, 0)]);
+        step();
         expect(onScore).toHaveBeenCalledTimes(1);
         expect(onScore).toHaveBeenLastCalledWith([{ name: 'a', score: 1 }, { name: 'b', score: 0 }]);
 
-        await hostSends([at('a', 50, 1), at('b', 60, 0)]); // they moved, nobody scored
-        await step();
+        hostSends([at('a', 50, 1), at('b', 60, 0)]); // they moved, nobody scored
+        step();
         expect(onScore).toHaveBeenCalledTimes(1);
 
-        await hostSends([at('a', 50, 1), at('b', 60, 1)]);
-        await step();
+        hostSends([at('a', 50, 1), at('b', 60, 1)]);
+        step();
         expect(onScore).toHaveBeenCalledTimes(2);
         expect(onScore).toHaveBeenLastCalledWith([{ name: 'a', score: 1 }, { name: 'b', score: 1 }]);
     });

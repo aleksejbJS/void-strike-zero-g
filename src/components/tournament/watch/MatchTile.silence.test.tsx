@@ -32,7 +32,7 @@ describe('MatchTile when the host goes quiet', () => {
         vi.useFakeTimers();
         const dispose = vi.spyOn(SpectatorSession.prototype, 'dispose');
         const { lastStatus, unmount } = mountTile();
-        await hostAccepts([at('a', 100)]);
+        hostAccepts([at('a', 100)]);
         await wait(WATCH_SILENCE_TIMEOUT_MS - 1);
         expect(lastStatus()).toBe('live');
         await wait(1);
@@ -45,8 +45,8 @@ describe('MatchTile when the host goes quiet', () => {
     it('says ended when the last snapshot showed the match over', async () => {
         vi.useFakeTimers();
         const { lastStatus } = mountTile();
-        await hostAccepts([at('a', 100)]);
-        await hostSends([at('a', 100)], Date.now() + 5000);
+        hostAccepts([at('a', 100)]);
+        hostSends([at('a', 100)], Date.now() + 5000);
         await wait(WATCH_SILENCE_TIMEOUT_MS);
         expect(lastStatus()).toBe('ended');
     });
@@ -54,9 +54,9 @@ describe('MatchTile when the host goes quiet', () => {
     it('restarts the countdown with every fresh snapshot', async () => {
         vi.useFakeTimers();
         const { lastStatus } = mountTile();
-        await hostAccepts([at('a', 100)]);
+        hostAccepts([at('a', 100)]);
         await wait(WATCH_SILENCE_TIMEOUT_MS - 1000);
-        await hostSends([at('a', 120)]);
+        hostSends([at('a', 120)]);
         await wait(WATCH_SILENCE_TIMEOUT_MS - 1);
         expect(lastStatus()).toBe('live');
         await wait(1);
@@ -67,8 +67,8 @@ describe('MatchTile when the host goes quiet', () => {
         vi.useFakeTimers();
         const dispose = vi.spyOn(SpectatorSession.prototype, 'dispose');
         const { onStatus } = mountTile();
-        await hostAccepts([at('a', 100)]);
-        await fire('disconnect');
+        hostAccepts([at('a', 100)]);
+        fire('disconnect');
         await wait(WATCH_SILENCE_TIMEOUT_MS * 2);
         expect(onStatus.mock.calls.map(c => c[0])).toEqual(['connecting', 'live', 'host_left']);
         expect(dispose).toHaveBeenCalledTimes(1);
@@ -76,19 +76,19 @@ describe('MatchTile when the host goes quiet', () => {
 });
 
 describe('MatchTile ended vs host_left', () => {
-    it('trusts the last snapshot received, even one never drawn', async () => {
+    it('trusts the last snapshot received, even one never drawn', () => {
         const { lastStatus } = mountTile();
-        await hostAccepts([at('a', 100)]);
-        await hostSends([at('a', 100)], Date.now() + 5000); // arrives, then the host closes before the next frame
-        await fire('disconnect');
+        hostAccepts([at('a', 100)]);
+        hostSends([at('a', 100)], Date.now() + 5000); // arrives, then the host closes before the next frame
+        fire('disconnect');
         expect(lastStatus()).toBe('ended');
     });
 
-    it('forgets a finished match once a newer snapshot says it is running again', async () => {
+    it('forgets a finished match once a newer snapshot says it is running again', () => {
         const { lastStatus } = mountTile();
-        await hostAccepts([at('a', 100)], Date.now() + 5000);
-        await hostSends([at('a', 100)]);
-        await fire('disconnect');
+        hostAccepts([at('a', 100)], Date.now() + 5000);
+        hostSends([at('a', 100)]);
+        fire('disconnect');
         expect(lastStatus()).toBe('host_left');
     });
 });
