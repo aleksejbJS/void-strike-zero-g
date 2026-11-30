@@ -29,7 +29,7 @@ export const HOP_RISE = 240;  // a straight-up hop from a surface (300 px measur
 const JET_SIDE_MAX = 520;
 const HOOK_REACH = HOOK_RANGE - 30;
 
-export const solidAt = (platforms: Platform[], x: number, y: number) =>
+export const solidAt = (platforms: Pick<Platform, 'x' | 'y' | 'w' | 'h'>[], x: number, y: number) =>
     platforms.some(p => x > p.x && x < p.x + p.w && y > p.y && y < p.y + p.h);
 
 /** A straight segment is free of platform bodies (sampled every 8 px). */

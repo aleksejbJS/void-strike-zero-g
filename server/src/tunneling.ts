@@ -1,4 +1,4 @@
-import localtunnel = require('localtunnel');
+import localtunnel from 'localtunnel';
 import * as ngrok from 'ngrok';
 
 export interface TunnelOptions {
