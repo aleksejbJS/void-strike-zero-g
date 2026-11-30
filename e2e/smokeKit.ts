@@ -39,7 +39,11 @@ export const expectMatchRunning = async (page: Page) => {
     }), { message: 'match handle with the local fighter' }).toBe(true);
 };
 
-/** Simulation ticks: the F3 overlay reports physics ticks per second. */
+/**
+ * Simulation ticks: the F3 overlay reports physics ticks per second. This checks the simulation is alive,
+ * not its speed: software WebGL on a busy CI runner can drop to ~1.5 frames/s, and a frame runs at most
+ * 10 catch-up ticks (fixedStep.ts), so ~15 ticks/s there is normal; a stalled loop reports 0.
+ */
 export const expectSimulationTicking = async (page: Page) => {
     // Keys are wired only after the textures load, so an early F3 can go unheard: press until the overlay shows
     const overlay = page.getByText(/physics \d+\/s/);
@@ -51,7 +55,7 @@ export const expectSimulationTicking = async (page: Page) => {
         const text = await page.locator('body').innerText();
         const match = /physics (\d+)\/s/.exec(text);
         return match ? Number(match[1]) : 0;
-    }, { message: 'physics ticks per second', timeout: 10_000 }).toBeGreaterThan(20);
+    }, { message: 'physics ticks per second', timeout: 10_000 }).toBeGreaterThan(5);
     await page.keyboard.press('F3');
 };
 
