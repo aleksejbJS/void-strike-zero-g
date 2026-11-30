@@ -7,6 +7,7 @@ import { RoomConfig } from './room';
 import { ToWorker, FromWorker, LOCAL_LINK_ID } from './hostProtocol';
 import { EmitterSocket, SessionSocket, isWireMessage } from './sessionSocket';
 import { describePeerError } from './peerSocket';
+import { sendOverPeer } from './peerSend';
 
 // Host upload grows with every player (30 snapshots/s each)
 export const BROWSER_HOST_MAX_PLAYERS = 6;
@@ -99,6 +100,9 @@ export class HostSession {
             return;
         }
         if (msg.linkId === LOCAL_LINK_ID) this.local.receive(msg.event, msg.data);
-        else this.peers.get(msg.linkId)?.send({ event: msg.event, data: msg.data });
+        else {
+            const conn = this.peers.get(msg.linkId);
+            if (conn) sendOverPeer(conn, { event: msg.event, data: msg.data });
+        }
     }
 }
