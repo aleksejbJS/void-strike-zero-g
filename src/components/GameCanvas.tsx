@@ -42,12 +42,8 @@ import { achievementManager } from '../game/systems/achievements';
 import { Achievement } from '../game/systems/achievements';
 import { useTranslation } from '../i18n/useTranslation';
 import { gameEvents } from '../game/systems/events';
-import { playSound } from '../game/systems/audio';
-import { playCoverSoundEvent } from '../game/systems/coverAudio';
-import { playFlameCrackle, playFlameSoundEvent } from '../game/systems/flameAudio';
+import { playFlameCrackle } from '../game/systems/flameAudio';
 import { MatterPhysicsEngine } from '../game/physics/MatterEngine';
-import { applyEffectEvent } from '../game/systems/effects';
-import { addShake, explosionShake } from '../game/render/screenShake';
 import { currentBuild } from '../game/build/currentBuild';
 import { useMatchRewards } from './hud/useMatchRewards';
 import { useStatsCollector } from './hud/useStatsCollector';
@@ -62,7 +58,7 @@ import type { RangeState } from '../game/range/rangeState';
 import { RangeOverlay } from '../game/render/range/rangeOverlay';
 import { RangeLegend } from './range/RangeLegend';
 import { FixedStepper, FIXED_STEP_MS } from '../game/systems/fixedStep';
-import { nextId } from '../game/utils/id';
+import { connectGameEvents } from '../game/session/eventBridge';
 import { makeInitialState } from '../game/session/initialState';
 import { effectiveMapFor, initLevel, spawnPointIn } from '../game/session/initLevel';
 import { createVisualCache, resetVisualCache, VisualCache } from '../game/session/visualCache';
@@ -249,6 +245,7 @@ export default function GameCanvas() {
         let detachWheel: (() => void) | null = null;
         let onBlur: (() => void) | null = null;
         let onVisibilityChange: (() => void) | null = null;
+        let disconnectEvents: (() => void) | null = null;
         // Read once here: the isMobile state is not a dependency of this effect
         const mobile = detectMobile();
 
@@ -403,31 +400,14 @@ export default function GameCanvas() {
             mapLook = look;
             worldContainer.addChildAt(marksLayer, worldContainer.getChildIndex(gameLayer));
 
-            // Subscribe to game events (kill feed, sounds)
-            const unsubEvents = gameEvents.on((event) => {
-                if (event.type === 'KILL') {
-                    setKillFeed((prev: any) => [...prev.slice(-4), {
-                        id: nextId('kf_'), // two kills can land in the same millisecond
-                        killer: event.killer,
-                        killerColor: event.killerColor,
-                        weapon: event.weapon,
-                        victim: event.victim,
-                        victimColor: event.victimColor
-                    }]);
-                } else if (event.type === 'SOUND') {
-                    if (event.sound === 'cover') playCoverSoundEvent(event.subtype, isMutedRef.current);
-                    else if (event.sound === 'flame') playFlameSoundEvent(event.subtype, isMutedRef.current);
-                    else playSound(event.sound as any, event.subtype as any, isMutedRef.current);
-                } else if (event.type === 'FLAG') {
-                    setFlagBanner({ id: nextId('fb_'), kind: event.kind, action: event.action, team: event.team });
-                } else {
-                    // Blood, explosions, damage numbers… (offline from the simulation, online from the server)
-                    applyEffectEvent(gameState.current, event);
-                    if (event.type === 'EFFECT' && event.effect === 'explosion') {
-                        const me = gameState.current.players.find(p => p.id === localIdRef.current && !p.dead);
-                        shakeIntensity.current = addShake(shakeIntensity.current, explosionShake(event, me?.pos, event.size));
-                    }
-                }
+            // Kill feed, sounds, flag banners, effects (offline from the simulation, online from the room)
+            disconnectEvents = connectGameEvents({
+                state: () => gameState.current,
+                localId: () => localIdRef.current,
+                muted: () => isMutedRef.current,
+                shake: shakeIntensity,
+                onKill: entry => setKillFeed(prev => [...prev.slice(-4), entry]),
+                onFlag: setFlagBanner,
             });
 
             // Online, the map arrives from the server on join (ClientSession.setupWorld)
@@ -830,6 +810,7 @@ export default function GameCanvas() {
         return () => {
             isMounted = false;
             withdrawTestHandle();
+            disconnectEvents?.();
             gameEvents.clear();
             mapLook?.destroy(); // frees the baked map textures before the app goes away
             ads?.destroy();
