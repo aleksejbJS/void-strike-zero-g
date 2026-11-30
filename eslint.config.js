@@ -7,7 +7,10 @@ import tseslint from 'typescript-eslint';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 
-/** Preset rules that already had violations when lint was switched on, with their count on 2026-11-30. */
+/**
+ * Preset rules that already had violations when lint was switched on, with their count on 2026-11-30.
+ * Cleared since (now errors): no-floating-promises, no-misused-promises (0.5.4).
+ */
 const BASELINE_VIOLATIONS = {
   '@typescript-eslint/no-unsafe-member-access': 1415,
   '@typescript-eslint/no-unsafe-call': 1227,
@@ -18,9 +21,7 @@ const BASELINE_VIOLATIONS = {
   '@typescript-eslint/require-await': 105,
   '@typescript-eslint/unbound-method': 38,
   '@typescript-eslint/no-base-to-string': 19,
-  '@typescript-eslint/no-misused-promises': 6,
   '@typescript-eslint/no-unsafe-enum-comparison': 5,
-  '@typescript-eslint/no-floating-promises': 4,
   '@typescript-eslint/prefer-promise-reject-errors': 2,
   'no-control-regex': 1,
 };

@@ -24,7 +24,7 @@ const isFinal = (error: unknown): boolean =>
 
 const attempt = (matchId: string): Promise<ReportOutcome> => {
     const running = inFlight.get(matchId);
-    if (running) return running;
+    if (running !== undefined) return running;
     const report = pending.get(matchId);
     if (!report) return Promise.resolve({ kind: 'sent' });
     const sending = reportResult(report.matchId, report.ticket, report.scoreA, report.scoreB).then(

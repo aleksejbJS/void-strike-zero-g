@@ -42,7 +42,7 @@ export const prepareAudio = async () => {
   }
 
   // Generate procedural audio buffers once
-  if (!proceduralAudioPromise) proceduralAudioPromise = generateProceduralAudio();
+  proceduralAudioPromise ??= generateProceduralAudio();
   await proceduralAudioPromise;
 };
 
