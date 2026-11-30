@@ -78,6 +78,7 @@ import { RangeLegend } from './range/RangeLegend';
 import { FixedStepper, FIXED_STEP_MS } from '../game/systems/fixedStep';
 import { newStatsSession } from '../game/stats/playerStats';
 import { nextId } from '../game/utils/id';
+import { exposeForTests } from '../game/session/testHook';
 
 const NO_MOVE_KEYS = { KeyW: false, KeyS: false, KeyA: false, KeyD: false, Walk: false, KeyZ: false };
 
@@ -467,6 +468,7 @@ export default function GameCanvas() {
 
         let isMounted = true;
         const stepper = new FixedStepper();
+        const withdrawTestHandle = exposeForTests({ state: () => gameState.current, localId: () => localIdRef.current });
 
         const updateDebugStats = (now: number, ticksRun: number) => {
             const c = debugCounters.current;
@@ -990,6 +992,7 @@ export default function GameCanvas() {
 
         return () => {
             isMounted = false;
+            withdrawTestHandle();
             gameEvents.clear();
             mapLook?.destroy(); // frees the baked map textures before the app goes away
             ads?.destroy();

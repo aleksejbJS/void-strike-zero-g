@@ -10,8 +10,8 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: true,
     // server/ has its own dependencies and config (npm run test:server);
-    // .claude/ holds other worktrees whose tests would run twice
-    exclude: [...configDefaults.exclude, 'server/**', '.claude/**'],
+    // .claude/ holds other worktrees whose tests would run twice; e2e/ is the Playwright smoke test
+    exclude: [...configDefaults.exclude, 'server/**', '.claude/**', 'e2e/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
