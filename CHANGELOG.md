@@ -1,5 +1,14 @@
 # Void Strike: Zero-G - Changelog
 
+## Version 0.5.4 (2026-11-30)
+
+### 🧹 Unhandled promises
+- Part thumbnails: a render in progress now holds the shared offscreen renderer (`thumbnailRenderer.ts`). Starting a match while the setup screen was still encoding pictures let the 1 s release timer destroy the app between two pictures (`Cannot read properties of null (reading 'extract')`)
+- PeerJS sends (`hostSession.ts`, `peerSocket.ts`) go through `sendOverPeer`: a chunked send that fails on a closing link is logged instead of becoming an unhandled rejection
+- Ad places: an error while building them is logged (loading `ads.json` never rejected, building could)
+- Cached-promise checks are written as explicit `!== undefined` / `!== null` / `??=` (same behaviour)
+- `no-floating-promises` and `no-misused-promises` are lint errors now (0 violations)
+
 ## Version 0.5.3 (2026-11-30)
 
 No gameplay change. Spec: `docs/plans/2026-11-30-quality-gate-spec.md` (from an external review).
