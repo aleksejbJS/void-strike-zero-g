@@ -1,14 +1,12 @@
 import React, { useRef, useEffect } from 'react';
 import { Application, Container, Graphics, Texture, Sprite } from 'pixi.js';
-import { GameState, GameMode, Team, WeaponType, ItemType, NetworkMode, MapId, Vector2 } from '../types';
-import { WEAPONS_DATA, INFILTRATION_TIMER, GUN_GAME_LADDER, GUN_GAME_KILLS_PER_LEVEL } from '../constants';
+import { GameState, GameMode, Team, WeaponType, ItemType, NetworkMode, Vector2 } from '../types';
+import { GUN_GAME_LADDER, GUN_GAME_KILLS_PER_LEVEL } from '../constants';
 import { initAudio, prepareAudio } from '../game/systems/audio';
 import { generateAssets } from '../game/systems/assets';
 import { updatePhysics } from '../game/systems/physics';
 import { syncVisuals, getPickupSpriteScale, drawZoneOverlay } from '../game/systems/renderer';
 import { drawBotPaths } from '../game/render/botPathOverlay';
-import { ParticleView } from '../game/render/effects/particleView';
-import type { FlameFx } from '../game/render/flame/flameFx';
 import { drawMarks } from '../game/render/effects/marksView';
 import { destroyApp } from '../game/render/pixiApp';
 import { screenToWorld, toView, viewportOf, worldToScreen, Viewport } from '../game/render/viewport';
@@ -23,18 +21,9 @@ import { createPressLatch, PressLatch } from '../game/input/pressLatch';
 import { isTouchDevice } from './fullscreen';
 import { clampProneAim } from '../game/systems/stance';
 import { clearMarks } from '../game/systems/marks';
-import { ProjectileView } from '../game/render/projectiles/projectileView';
-import { BeamView } from '../game/render/projectiles/beamView';
-import { SmokeView } from '../game/render/effects/smokeView';
-import { CoverView } from '../game/render/cover/coverView';
-import type { CorpseView } from '../game/render/ragdoll/corpseView';
 import { createMapLook, MapLook } from '../game/render/scene/mapLook';
 import { createAdsController, AdsController } from '../game/ads/adsController';
 import { clearBotMemory } from '../game/systems/bot';
-import { ffaBotLooks, withBotTeamColor } from '../game/build/botLooks';
-import { getPlatforms, getInitialPickups } from '../game/data/level';
-import { getCoverLayout } from '../game/cover/coverLayout';
-import { liftOutOfCover } from '../game/cover/coverSpawn';
 import { useUIStore } from '../store/uiStore';
 import { GameHud } from './hud/GameHud';
 import { objectiveFor, Objective } from './hud/objective';
@@ -59,33 +48,28 @@ import { playFlameCrackle, playFlameSoundEvent } from '../game/systems/flameAudi
 import { MatterPhysicsEngine } from '../game/physics/MatterEngine';
 import { applyEffectEvent } from '../game/systems/effects';
 import { addShake, explosionShake } from '../game/render/screenShake';
-import { spawnPointFor } from '../game/net/roomSetup';
 import { currentBuild } from '../game/build/currentBuild';
 import { useMatchRewards } from './hud/useMatchRewards';
 import { useStatsCollector } from './hud/useStatsCollector';
 import { useTournamentMatch } from './hud/useTournamentMatch';
 import { openTournamentNet } from './hud/tournamentNet';
 import { withTournamentSignals } from './hud/tournamentSessionCallbacks';
-import { createHungerZone, isHungerRoundOver, hungerTimeLeft, hungerShieldLeft } from '../game/systems/hungerRound';
+import { isHungerRoundOver, hungerTimeLeft, hungerShieldLeft } from '../game/systems/hungerRound';
 import { isLastStop } from '../game/data/lastStop/layout';
 import { clampLastStopCamera } from '../game/render/scene/lastStopScene';
-import { lastStopSpawn } from '../game/data/lastStop/spawns';
-import { offlineBotCount } from '../game/data/offlineBots';
 import { RangeLoop } from '../game/range/rangeLoop';
 import type { RangeState } from '../game/range/rangeState';
 import { RangeOverlay } from '../game/render/range/rangeOverlay';
 import { RangeLegend } from './range/RangeLegend';
 import { FixedStepper, FIXED_STEP_MS } from '../game/systems/fixedStep';
-import { newStatsSession } from '../game/stats/playerStats';
 import { nextId } from '../game/utils/id';
+import { makeInitialState } from '../game/session/initialState';
+import { effectiveMapFor, initLevel, spawnPointIn } from '../game/session/initLevel';
+import { createVisualCache, resetVisualCache, VisualCache } from '../game/session/visualCache';
 import { exposeForTests } from '../game/session/testHook';
 
 const NO_MOVE_KEYS = { KeyW: false, KeyS: false, KeyA: false, KeyD: false, Walk: false, KeyZ: false };
 
-
-// Deathmatch-style modes use the chosen map; objective modes are built for the default map
-const effectiveMapFor = (mode: GameMode, selected: MapId) =>
-    mode === GameMode.DEATHMATCH || mode === GameMode.HUNGER_GAMES || mode === GameMode.GUN_GAME ? selected : MapId.DEFAULT;
 
 const detectMobile = isTouchDevice;
 
@@ -113,24 +97,7 @@ export default function GameCanvas() {
     if (!physicsEngine.current) physicsEngine.current = new MatterPhysicsEngine();
 
     // Game State
-    const gameState = useRef<GameState>({
-        mode: state.selectedMode,
-        scores: { [Team.BLUE]: 0, [Team.RED]: 0, [Team.NONE]: 0 },
-        players: [],
-        projectiles: [],
-        particles: [],
-        decals: [],
-        floatingTexts: [],
-        platforms: [],
-        pickups: [],
-        camera: { x: 0, y: 0, zoom: 1 },
-        corpses: [],
-        lastHTFScore: 0,
-        infiltrationEndTime: undefined,
-        currentMap: state.selectedMap,
-        hungerZone: undefined,
-        hungerWinnerId: null
-    });
+    const gameState = useRef<GameState>(makeInitialState(state.selectedMode, state.selectedMap));
     const reward = useMatchRewards(gameState, localIdRef); // XP for the match that just ended
     useStatsCollector(gameState, localIdRef); // lifetime counters and play time for leaderboards
     const tournamentRun = state.tournamentMatch; // a tournament duel: always online, see useTournamentMatch
@@ -138,21 +105,8 @@ export default function GameCanvas() {
     const [rangeLoop] = React.useState(() => new RangeLoop()); // the #range test range's hooks, no-ops in other modes
     const [rangeLegend, setRangeLegend] = React.useState<RangeState | null>(null); // the legend's copy of its settings
 
-    const visualCache = useRef({
-        players: new Map(),
-        projectileView: null as ProjectileView | null,
-        particleView: null as ParticleView | null,
-        flameFx: null as FlameFx | null,
-        flameQuality: detectMobile() ? 'medium' as const : 'high' as const,
-        pickups: new Map(),
-        decals: new Map(),
-        floatingTexts: new Map(),
-        beamView: null as BeamView | null,
-        smokeView: null as SmokeView | null,
-        coverView: null as CoverView | null,
-        corpses: new Map<string, CorpseView>(),
-        textures: {} as Record<string, Texture>,
-    });
+    const visualCache = useRef<VisualCache>(null as unknown as VisualCache);
+    if (!visualCache.current) visualCache.current = createVisualCache(detectMobile());
 
     // Input Refs
     const keys = useRef<{ [key: string]: boolean }>({});
@@ -245,122 +199,22 @@ export default function GameCanvas() {
         gameState.current.betSpectateId = null;
     };
 
-    // Same spawn rules as the server room
-    const getSpawnPoint = (team: Team) => isLastStop(gameMode, gameState.current.currentMap)
-        ? lastStopSpawn(gameState.current) : spawnPointFor(gameMode)(team);
+    const getSpawnPoint = (team: Team) => spawnPointIn(gameState.current, gameMode)(team);
 
-    const makeInitialState = (): GameState => ({
-        mode: state.selectedMode,
-        scores: { [Team.BLUE]: 0, [Team.RED]: 0, [Team.NONE]: 0 },
-        players: [],
-        projectiles: [],
-        particles: [],
-        decals: [],
-        floatingTexts: [],
-        platforms: [],
-        pickups: [],
-        camera: { x: 0, y: 0, zoom: 1 },
-        corpses: [],
-        lastHTFScore: 0,
-        infiltrationEndTime: undefined,
-        currentMap: state.selectedMap,
-        hungerZone: undefined,
-        hungerWinnerId: null,
-        gunGameWinnerId: null,
-        beams: [],
-        smokes: [],
-        playerStats: {},
-        statsSession: newStatsSession()
-    });
-
-    const initLevel = () => {
-        const effectiveMap = effectiveMapFor(gameMode, state.selectedMap);
-        gameState.current.currentMap = effectiveMap;
-        gameState.current.platforms = getPlatforms(gameMode, effectiveMap);
-        gameState.current.cover = getCoverLayout(gameMode, effectiveMap);
-
-        physicsEngine.current.clear();
-        gameState.current.platforms.forEach(p => physicsEngine.current.addPlatform(p));
-
-        gameState.current.gunGameWinnerId = null;
-        if (gameMode === GameMode.HUNGER_GAMES) {
-            gameState.current.hungerZone = createHungerZone(Date.now());
-            gameState.current.hungerWinnerId = null;
-            gameState.current.hungerRoundEndsAt = undefined;
-            gameState.current.hungerRoundStartedAt = Date.now();
-            gameState.current.hungerEndReason = undefined;
-            resetHungerUi();
-        } else {
-            gameState.current.hungerZone = undefined;
-            gameState.current.hungerWinnerId = null;
-            setHungerWinnerId(null);
-        }
-
-        // Init Players (Only for OFFLINE mode)
-        if (state.networkMode === NetworkMode.OFFLINE) {
-            const isTeamMode = gameMode === GameMode.CTF || gameMode === GameMode.HOLD_THE_FLAG || gameMode === GameMode.INFILTRATION;
-            const playerTeam = isTeamMode ? Team.BLUE : Team.NONE;
-            const startPos = getSpawnPoint(playerTeam);
-
-            // Create Main Player
-            const baseWeaponType = gameMode === GameMode.GUN_GAME ? GUN_GAME_LADDER[0] : WeaponType.MACHINE_GUN;
-            const startWeapon = { ...WEAPONS_DATA[baseWeaponType] };
-            gameState.current.players.push({
-                id: 'player', type: 'player', pos: startPos, vel: { x: 0, y: 0 }, width: 30, height: 72, color: state.playerColor,
+    // Offline: build the level here (online the room sends it on join)
+    const setupLevel = () => {
+        initLevel(gameState.current, physicsEngine.current, {
+            mode: gameMode,
+            selectedMap: state.selectedMap,
+            local: {
+                name: state.playerName, color: state.playerColor, skinId: state.selectedSkin, jetpackColor: state.jetpackColor,
                 headColor: state.headColor, torsoColor: state.torsoColor, armColor: state.armColor, legColor: state.legColor,
-                isGrounded: false, isCrouching: false, health: 100, maxHealth: 100, armor: 0, maxArmor: 100,
-                jetpackFuel: 100, maxFuel: 100, jetpackColor: state.jetpackColor,
-                dead: false, respawnTimer: 0, team: playerTeam,
-                facingRight: true, weapon: startWeapon, inventory: [startWeapon], lastFired: 0, skinId: state.selectedSkin,
-                name: state.playerName, score: 0, build: currentBuild(),
-                gunLevel: gameMode === GameMode.GUN_GAME ? 0 : undefined,
-                gunProgress: gameMode === GameMode.GUN_GAME ? 0 : undefined,
-                grapple: { active: false, pos: { x: 0, y: 0 }, length: 0 }, lastDash: 0, hasFlag: Team.NONE
-            });
-
-            if (gameMode === GameMode.RANGE) setRangeLegend(rangeLoop.setup(gameState.current, 'player')); // dummies, no bots
-
-            // Create Bots
-            const botCount = offlineBotCount(gameMode, effectiveMap);
-            // All bots use illustrated bases; team equipment carries the team's colour.
-            const botLooks = ffaBotLooks(botCount);
-            for (let i = 0; i < botCount; i++) {
-                let team = Team.NONE;
-                if (isTeamMode) {
-                    if (gameMode === GameMode.INFILTRATION) {
-                        team = i < 2 ? Team.BLUE : Team.RED;
-                    } else {
-                        team = i % 2 === 0 ? Team.RED : Team.BLUE;
-                    }
-                }
-                const pos = getSpawnPoint(team);
-                const botWeaponType = gameMode === GameMode.GUN_GAME ? GUN_GAME_LADDER[0] : WeaponType.MACHINE_GUN;
-                const botWeapon = { ...WEAPONS_DATA[botWeaponType] };
-                const look = withBotTeamColor(botLooks[i], team);
-                gameState.current.players.push({
-                    id: `bot_${i} `, type: 'bot', pos, vel: { x: 0, y: 0 }, width: 30, height: 72,
-                    isGrounded: false, isCrouching: false, health: 100, maxHealth: 100, armor: 0, maxArmor: 100,
-                    jetpackFuel: 100, maxFuel: 100, dead: false, respawnTimer: 0, team,
-                    facingRight: true, weapon: botWeapon, inventory: [botWeapon], lastFired: 0,
-                    name: `Bot ${i + 1} `, score: 0,
-                    ...look,
-                    gunLevel: gameMode === GameMode.GUN_GAME ? 0 : undefined,
-                    gunProgress: gameMode === GameMode.GUN_GAME ? 0 : undefined,
-                    grapple: { active: false, pos: { x: 0, y: 0 }, length: 0 }, lastDash: 0, hasFlag: Team.NONE
-                });
-            }
-
-            gameState.current.players.forEach(p => {
-                liftOutOfCover(gameState.current, p); // a random spawn can land inside a crate
-                physicsEngine.current.addPlayer(p);
-            });
-        }
-
-        // Pickups
-        gameState.current.pickups = getInitialPickups(gameMode, effectiveMap);
-        if (state.selectedMode === GameMode.INFILTRATION) {
-            gameState.current.infiltrationEndTime = Date.now() + INFILTRATION_TIMER;
-        }
+            },
+            // The test range's dummies, no bots
+            afterLocalPlayer: gameMode === GameMode.RANGE ? gs => setRangeLegend(rangeLoop.setup(gs, 'player')) : undefined,
+        });
+        if (gameMode === GameMode.HUNGER_GAMES) resetHungerUi();
+        else setHungerWinnerId(null);
     };
     useEffect(() => {
         isMutedRef.current = state.isMuted;
@@ -378,7 +232,7 @@ export default function GameCanvas() {
         if (!containerRef.current) return;
         // Сброс state на старт, чтобы не накапливались игроки/боты при повторах
         console.log('GameCanvas mounting. Player:', state.playerName, state.playerColor, 'Mode:', gameMode);
-        gameState.current = makeInitialState();
+        gameState.current = makeInitialState(state.selectedMode, state.selectedMap);
         const app = new Application();
         const setKillFeed = actions.setKillFeed;
         const setStats = actions.setStats;
@@ -577,28 +431,11 @@ export default function GameCanvas() {
             });
 
             // Online, the map arrives from the server on join (ClientSession.setupWorld)
-            if (!isOnline) initLevel();
+            if (!isOnline) setupLevel();
 
             // Offline only: a finished round/match starts over (online the server resets the room)
             const restartRound = () => {
-                visualCache.current.players.clear();
-                // The layer is emptied below; the renderer builds fresh effect views next frame
-                visualCache.current.projectileView?.clear();
-                visualCache.current.projectileView = null;
-                visualCache.current.particleView?.clear();
-                visualCache.current.particleView = null;
-                visualCache.current.flameFx?.clear();
-                visualCache.current.flameFx = null;
-                visualCache.current.beamView?.clear();
-                visualCache.current.beamView = null;
-                visualCache.current.smokeView?.clear();
-                visualCache.current.smokeView = null;
-                visualCache.current.coverView?.clear();
-                visualCache.current.coverView = null;
-                visualCache.current.pickups.clear();
-                visualCache.current.decals.clear();
-                visualCache.current.floatingTexts.clear();
-                visualCache.current.corpses.clear(); // their views go with the game layer below
+                resetVisualCache(visualCache.current); // the layers are emptied below; fresh views come next frame
                 decalLayer.removeChildren().forEach(c => c.destroy({ children: true, context: true }));
                 gameLayer.removeChildren().forEach(c => c.destroy({ children: true, context: true }));
                 platformLayer.clear();
@@ -606,8 +443,8 @@ export default function GameCanvas() {
                 clearMarks();
                 marksLayer.clear();
 
-                gameState.current = makeInitialState();
-                initLevel();
+                gameState.current = makeInitialState(state.selectedMode, state.selectedMap);
+                setupLevel();
                 const view = viewNow();
                 look.redraw(gameState.current, view.w, view.h);
             };
@@ -1011,32 +848,15 @@ export default function GameCanvas() {
 
             // Keep textures: they are shared via the generateAssets() cache and reused next game
             if (pixiApp.current) destroyApp(pixiApp.current);
-            gameState.current = makeInitialState();
+            gameState.current = makeInitialState(state.selectedMode, state.selectedMap);
             clearMarks();
-            // Clear visual cache to prevent reusing dead sprites
-            visualCache.current.players.clear();
-            visualCache.current.projectileView?.clear();
-            visualCache.current.projectileView = null;
-            visualCache.current.particleView?.clear();
-            visualCache.current.particleView = null;
-            visualCache.current.flameFx?.clear();
-            visualCache.current.flameFx = null;
-            visualCache.current.beamView?.clear();
-            visualCache.current.beamView = null;
-            visualCache.current.smokeView?.clear();
-            visualCache.current.smokeView = null;
-            visualCache.current.coverView?.clear();
-            visualCache.current.coverView = null;
-            visualCache.current.pickups.clear();
-            visualCache.current.decals.clear();
+            resetVisualCache(visualCache.current); // its views went with the app's stage
             sessionRef.current?.dispose();
             sessionRef.current = null;
             hostRef.current?.dispose();
             hostRef.current = null;
             setInviteLink(null);
             localIdRef.current = 'player';
-            visualCache.current.floatingTexts.clear();
-            visualCache.current.corpses.clear(); // destroyed with the app's stage
         };
     }, [actions, state.selectedMode, state.selectedSkin, state.playerColor, state.playerName, state.jetpackColor, state.headColor, state.armColor, state.legColor, state.torsoColor]);
 
