@@ -3,12 +3,20 @@ Downloaded from the official Google Fonts repository on 2026-11-07.
 
 Oswald variable, normal, weights 200–700:
 https://github.com/google/fonts/tree/main/ofl/oswald
-File: Oswald-Variable.ttf
+File: Oswald-Variable.woff2
 Licence: Oswald-OFL.txt
 
 Roboto Condensed variable, normal and italic, weights 100–900:
 https://github.com/google/fonts/tree/main/ofl/robotocondensed
-Files: RobotoCondensed-Variable.ttf, RobotoCondensed-Italic-Variable.ttf
+Files: RobotoCondensed-Variable.woff2, RobotoCondensed-Italic-Variable.woff2
 Licence: RobotoCondensed-OFL.txt
 
 These fonts are scoped to the atompunk menus. Existing HUD families remain intact.
+
+Shipped files are subsets of the upstream .ttf files, converted to WOFF2 (2026-11-30)
+to cut the menu download from 909 KB to 286 KB. All weights (the wght axis) are kept.
+Kept characters: Latin with Latin-1 and Latin Extended-A, Cyrillic (Russian, Ukrainian,
+Belarusian, Serbian), punctuation, sub/superscripts, currency, letterlike and math symbols.
+Rebuild with fonttools (pip install fonttools brotli):
+  pyftsubset <font>.ttf --unicodes="U+0000-017F,U+0192,U+0218-021B,U+02BB-02BC,U+02C6-02DD,U+03C0,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2000-206F,U+2070-209F,U+20A0-20CF,U+2100-214F,U+2200-22FF,U+FEFF,U+FFFD" \
+    --layout-features='*' --flavor=woff2 --output-file=<font>.woff2
