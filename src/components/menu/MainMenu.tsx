@@ -77,7 +77,7 @@ const MainMenu: React.FC<Props> = ({ onCustomize, onOpenProfile, onOpenLeaderboa
                     <div className="ap-brand flex flex-col">
                         <h1 className="ap-logo m-0">
                             <span className="sr-only">Void Strike</span>
-                            <img src={assetUrl('assets/menu/void-strike-logo.webp')} alt="" width="2172" height="724" />
+                            <img src={assetUrl('assets/menu/void-strike-logo.webp')} alt="" width="1086" height="362" />
                         </h1>
                     </div>
                     {/* max-w-full: on a narrow portrait phone the row stays within the screen, the nickname truncates */}

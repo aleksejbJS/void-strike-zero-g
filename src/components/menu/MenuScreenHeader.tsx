@@ -17,7 +17,7 @@ export const MenuScreenHeader: React.FC<Props> = ({ title, backLabel, onBack, ba
     return (
         <header className="ap-panel ap-screen-header">
             <div className="ap-screen-logo">
-                <img src={assetUrl('assets/menu/void-strike-logo.webp')} alt="Void Strike: Zero-G" width="2172" height="724" />
+                <img src={assetUrl('assets/menu/void-strike-logo.webp')} alt="Void Strike: Zero-G" width="1086" height="362" />
             </div>
             <Heading className="ap-screen-title">{title}</Heading>
             {backHref ? <a href={backHref} className={backClass}>{backContent}</a> : (
