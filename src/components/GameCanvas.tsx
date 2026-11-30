@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { Application, Container, Graphics, Texture, Sprite } from 'pixi.js';
 import { GameState, GameMode, Team, WeaponType, ItemType, NetworkMode, Vector2 } from '../types';
 import { GUN_GAME_LADDER, GUN_GAME_KILLS_PER_LEVEL } from '../constants';
-import { initAudio, prepareAudio } from '../game/systems/audio';
+import { prepareAudio } from '../game/systems/audio';
 import { generateAssets } from '../game/systems/assets';
 import { updatePhysics } from '../game/systems/physics';
 import { syncVisuals, getPickupSpriteScale, drawZoneOverlay } from '../game/systems/renderer';
@@ -11,13 +11,9 @@ import { drawMarks } from '../game/render/effects/marksView';
 import { destroyApp } from '../game/render/pixiApp';
 import { screenToWorld, toView, viewportOf, worldToScreen, Viewport } from '../game/render/viewport';
 import { drawAimLine } from '../game/render/aimLine';
-import { AIM_STICK_RADIUS, aimDirection, aimPoint, deflection, isFiring, moveKeys, smoothAim } from '../game/input/sticks';
-import { attachTouchSticks, TouchSticksState } from '../game/input/touchSticks';
-import { attachWheelWeapon } from '../game/input/wheelWeapon';
-import { mouseCode, normalizeCode } from '../game/input/bindings';
-import { applyActionChange, createBindingInput, InputSink } from '../game/input/bindingInput';
-import { loadBindings } from '../game/input/bindingStorage';
-import { createPressLatch, PressLatch } from '../game/input/pressLatch';
+import { aimPoint, smoothAim } from '../game/input/sticks';
+import type { TouchSticksState } from '../game/input/touchSticks';
+import type { PressLatch } from '../game/input/pressLatch';
 import { isTouchDevice } from './fullscreen';
 import { clampProneAim } from '../game/systems/stance';
 import { clearMarks } from '../game/systems/marks';
@@ -59,12 +55,12 @@ import { RangeOverlay } from '../game/render/range/rangeOverlay';
 import { RangeLegend } from './range/RangeLegend';
 import { FixedStepper, FIXED_STEP_MS } from '../game/systems/fixedStep';
 import { connectGameEvents } from '../game/session/eventBridge';
+import { attachInput } from '../game/session/inputController';
 import { makeInitialState } from '../game/session/initialState';
 import { effectiveMapFor, initLevel, spawnPointIn } from '../game/session/initLevel';
 import { createVisualCache, resetVisualCache, VisualCache } from '../game/session/visualCache';
 import { exposeForTests } from '../game/session/testHook';
 
-const NO_MOVE_KEYS = { KeyW: false, KeyS: false, KeyA: false, KeyD: false, Walk: false, KeyZ: false };
 
 
 const detectMobile = isTouchDevice;
@@ -235,16 +231,7 @@ export default function GameCanvas() {
         const setPlayerInventory = actions.setPlayerInventory;
         const setActiveWeaponType = actions.setActiveWeaponType;
         const setScores = actions.setScores;
-        let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
-        let onKeyUp: ((e: KeyboardEvent) => void) | null = null;
-        let onMouseMove: ((e: MouseEvent) => void) | null = null;
-        let onMouseDown: ((e: MouseEvent) => void) | null = null;
-        let onMouseUp: ((e: MouseEvent) => void) | null = null;
-        let onContextMenu: ((e: Event) => void) | null = null;
-        let detachTouch: (() => void) | null = null;
-        let detachWheel: (() => void) | null = null;
-        let onBlur: (() => void) | null = null;
-        let onVisibilityChange: (() => void) | null = null;
+        let detachInput: (() => void) | null = null;
         let disconnectEvents: (() => void) | null = null;
         // Read once here: the isMobile state is not a dependency of this effect
         const mobile = detectMobile();
@@ -703,106 +690,41 @@ export default function GameCanvas() {
                 }
             });
 
-            // Inputs go through the player's key bindings (profile → Controls): only the standard keys reach `keys`
-            const bound = createBindingInput(loadBindings());
-            // The jump fires on a press: a tap that ends between two ticks is kept until a tick has read it
-            const jumpTap = createPressLatch();
-            jumpLatchRef.current = jumpTap;
-            const sink: InputSink = {
-                setKey: (code, down) => {
-                    if (code !== 'Space') { keys.current[code] = down; return; }
-                    if (down) jumpTap.down(); else jumpTap.up();
-                    keys.current.Space = jumpTap.held();
-                },
-                setFire: down => { mousePressed.current = down; },
-                setHook: down => { hookPressed.current = down; },
-            };
-            // Mouse back / forward must not navigate away from a running match
-            const isNavButton = (button: number) => button === 3 || button === 4;
-            onKeyDown = (e: KeyboardEvent) => {
-                // Browsers unlock audio on a gesture: a key counts too, so sound starts before the first shot
-                initAudio().catch(err => console.error('Audio init failed:', err));
-                const rangeKeys = rangeLoop.key(e.code, e.repeat, gameState.current); // C, K, H, R in the test range
-                if (rangeKeys) setRangeLegend(rangeKeys);
-                const code = normalizeCode(e.code);
-                // A bound key only plays: Tab must not move focus onto the HUD, F5 must not reload the match
-                if (bound.isBound(code)) e.preventDefault();
-                applyActionChange(bound.press(code), sink);
-                const local = gameState.current.players.find(p => p.id === localIdRef.current);
-                const slot = weaponSlotOfKey(e.key);
-                if (slot !== null) selectWeapon(slot);
-                if (e.code === 'F3') {
-                    e.preventDefault();
-                    debugVisibleRef.current = !debugVisibleRef.current;
-                    if (!debugVisibleRef.current) setDebugStats(null);
-                }
-                if (e.code === 'Escape') {
-                    // Works before joining too (e.g. server unreachable). A tournament duel asks twice (forfeit)
-                    if (tournamentRun) tourney.signals.escape();
-                    else actions.finishGame(local?.score ?? 0);
-                }
-            };
-            onKeyUp = (e: KeyboardEvent) => {
-                const code = normalizeCode(e.code);
-                if (bound.isBound(code)) e.preventDefault(); // e.g. Alt up would open the browser menu on Windows
-                applyActionChange(bound.release(code), sink);
-            };
-            onMouseMove = (e: MouseEvent) => { mouse.current.x = e.clientX; mouse.current.y = e.clientY; };
-            onMouseDown = (e: MouseEvent) => {
-                initAudio().catch(err => console.error('Audio init failed:', err));
-                const code = mouseCode(e.button);
-                // Back / forward never navigate; a bound middle button must not start autoscroll
-                if (isNavButton(e.button) || (code && e.button !== 0 && bound.isBound(code))) e.preventDefault();
-                if (code) applyActionChange(bound.press(code), sink);
-            };
-            onMouseUp = (e: MouseEvent) => {
-                if (isNavButton(e.button)) e.preventDefault();
-                const code = mouseCode(e.button);
-                if (code) applyActionChange(bound.release(code), sink);
-            };
-            onContextMenu = (e: Event) => e.preventDefault();
-
-            // Release all inputs when the window loses focus, otherwise keys stay "held"
-            onBlur = () => {
-                bound.reset();
-                jumpTap.reset();
-                keys.current = {};
-                mousePressed.current = false;
-                hookPressed.current = false;
-            };
-            onVisibilityChange = () => { if (document.hidden) onBlur?.(); };
-
-            // Twin-stick touch controls: the sticks only press the keys / aim / fire a mouse would
-            if (mobile) {
-                detachTouch = attachTouchSticks(app.canvas, sticks => {
-                    setTouchSticks(sticks);
-                    Object.assign(keys.current, sticks.move ? moveKeys(deflection(sticks.move)) : NO_MOVE_KEYS);
-                    const aim = sticks.aim ? deflection(sticks.aim, AIM_STICK_RADIUS) : null;
-                    const direction = aim && aimDirection(aim);
-                    if (direction) aimDirectionRef.current = direction; // a centred stick keeps the last aim
-                    aimingRef.current = !!aim;
-                    mousePressed.current = !!aim && isFiring(aim);
-                });
-            }
-
-            // Mouse wheel cycles through the weapon slots (down = next)
-            detachWheel = attachWheelWeapon(window, {
-                getLoadout: () => {
+            // Keyboard, mouse, touch sticks and wheel write the input the simulation reads each tick
+            const controls = attachInput({
+                input: { keys, mouse, fire: mousePressed, hook: hookPressed },
+                touchAim: { direction: aimDirectionRef, aiming: aimingRef },
+                canvas: app.canvas,
+                mobile,
+                onSticks: setTouchSticks,
+                loadout: () => {
                     const local = gameState.current.players.find(p => p.id === localIdRef.current);
                     if (!local) return null;
                     return { slots: local.inventory, current: local.inventory.findIndex(w => w.type === local.weapon?.type) };
                 },
-                select: index => selectWeapon(index),
+                selectWeapon: index => selectWeapon(index),
+                beforeKey: e => {
+                    const rangeKeys = rangeLoop.key(e.code, e.repeat, gameState.current); // C, K, H, R in the test range
+                    if (rangeKeys) setRangeLegend(rangeKeys);
+                },
+                afterKey: e => {
+                    const local = gameState.current.players.find(p => p.id === localIdRef.current);
+                    const slot = weaponSlotOfKey(e.key);
+                    if (slot !== null) selectWeapon(slot);
+                    if (e.code === 'F3') {
+                        e.preventDefault();
+                        debugVisibleRef.current = !debugVisibleRef.current;
+                        if (!debugVisibleRef.current) setDebugStats(null);
+                    }
+                    if (e.code === 'Escape') {
+                        // Works before joining too (e.g. server unreachable). A tournament duel asks twice (forfeit)
+                        if (tournamentRun) tourney.signals.escape();
+                        else actions.finishGame(local?.score ?? 0);
+                    }
+                },
             });
-
-            window.addEventListener('keydown', onKeyDown);
-            window.addEventListener('keyup', onKeyUp);
-            window.addEventListener('mousemove', onMouseMove);
-            window.addEventListener('mousedown', onMouseDown);
-            window.addEventListener('mouseup', onMouseUp);
-            window.addEventListener('contextmenu', onContextMenu);
-            window.addEventListener('blur', onBlur);
-            document.addEventListener('visibilitychange', onVisibilityChange);
+            jumpLatchRef.current = controls.jumpLatch;
+            detachInput = controls.dispose;
         };
 
         setup();
@@ -815,17 +737,7 @@ export default function GameCanvas() {
             mapLook?.destroy(); // frees the baked map textures before the app goes away
             ads?.destroy();
             rangeOverlay?.destroy();
-            if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
-            if (onKeyUp) window.removeEventListener('keyup', onKeyUp);
-            if (onMouseMove) window.removeEventListener('mousemove', onMouseMove);
-            if (onMouseDown) window.removeEventListener('mousedown', onMouseDown);
-            if (onMouseUp) window.removeEventListener('mouseup', onMouseUp);
-            if (onContextMenu) window.removeEventListener('contextmenu', onContextMenu);
-            if (onBlur) window.removeEventListener('blur', onBlur);
-            if (onVisibilityChange) document.removeEventListener('visibilitychange', onVisibilityChange);
-
-            detachTouch?.();
-            detachWheel?.();
+            detachInput?.();
 
             // Keep textures: they are shared via the generateAssets() cache and reused next game
             if (pixiApp.current) destroyApp(pixiApp.current);
