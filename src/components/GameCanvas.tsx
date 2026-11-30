@@ -102,8 +102,6 @@ export default function GameCanvas() {
         };
     }, [actions, state.selectedMode, state.selectedSkin, state.playerColor, state.playerName, state.jetpackColor, state.headColor, state.armColor, state.legColor, state.torsoColor]);
 
-    useEffect(() => { isMutedRef.current = state.isMuted; }, [state.isMuted]);
-
     const objective = hud.objective;
     const objectiveText = objective
         ? t(objective.key, objective.team ? t(objective.team === Team.RED ? 'obj.red' : 'obj.blue')
