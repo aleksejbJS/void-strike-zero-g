@@ -65,7 +65,10 @@ const localX = (page: Page) => page.evaluate(() => {
     return me && !me.dead ? me.pos.x : null;
 });
 
-/** Holding a movement key moves the local fighter (retried: a respawn can interrupt one attempt). */
+/**
+ * Holding a movement key moves the local fighter. Retried, because bots can kill it mid-attempt: a respawn
+ * takes 3 s of game time, plus slow frames on a CI runner, and it can die again before the next attempt.
+ */
 export const expectKeyMovesFighter = async (page: Page, key = 'KeyD') => {
     await expect(async () => {
         const before = await localX(page);
@@ -76,12 +79,16 @@ export const expectKeyMovesFighter = async (page: Page, key = 'KeyD') => {
         const after = await localX(page);
         expect(after).not.toBeNull();
         expect(Math.abs(after! - before!)).toBeGreaterThan(15);
-    }).toPass({ timeout: 15_000 });
+    }).toPass({ timeout: 40_000 });
 };
 
 /** Escape leaves the match: the menu is back (it has a canvas of its own) and the match handle is withdrawn. */
 export const leaveMatch = async (page: Page) => {
-    await page.keyboard.press('Escape');
-    await expect(page.getByText('PLAY VS BOTS')).toBeVisible();
+    // Like F3 above: keys are wired only after the textures load, so an early Escape can go unheard
+    const menu = page.getByText('PLAY VS BOTS');
+    await expect(async () => {
+        if (!(await menu.isVisible())) await page.keyboard.press('Escape');
+        await expect(menu).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 20_000 });
     expect(await page.evaluate(() => window.__voidStrikeTest === undefined)).toBe(true);
 };

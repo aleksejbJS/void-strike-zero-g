@@ -1,6 +1,6 @@
 // @vitest-environment node
 // End-to-end: real server + two real ClientSessions with prediction and interpolation.
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createServer, Server as HttpServer } from 'http';
 import { AddressInfo } from 'net';
 import { Server } from 'socket.io';
@@ -34,6 +34,23 @@ const makeClient = (url: string, name: string): TestClient => {
     return { session, state, joined };
 };
 
+/**
+ * Joins with a fixed random value, which decides the spawn (getSpawnPoint: x = value * 2000). A random spawn could
+ * put Alice right against a crate: she ran into it at once and the test failed though the netcode was fine.
+ */
+const joinWithRandom = async (value: number, url: string, name: string): Promise<TestClient> => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(value);
+    try {
+        const client = makeClient(url, name);
+        await client.joined;
+        return client;
+    } finally {
+        random.mockRestore();
+    }
+};
+const ALICE_SPAWN = 0.9; // x = 1800: nothing in the way to the right for 700 px
+const BOB_SPAWN = 0.05; // x = 100: far from Alice's run
+
 const idle: TickControls = { keys: {}, aim: { x: 0, y: 0 }, mousePressed: false, hookPressed: false };
 
 describe('online session end-to-end', () => {
@@ -64,10 +81,10 @@ describe('online session end-to-end', () => {
     });
 
     it('predicts own movement close to the server and shows it to the other player', async () => {
-        const a = makeClient(url, 'Alice');
-        const b = makeClient(url, 'Bob');
-        clients.push(a, b);
-        await Promise.all([a.joined, b.joined]);
+        const a = await joinWithRandom(ALICE_SPAWN, url, 'Alice');
+        clients.push(a);
+        const b = await joinWithRandom(BOB_SPAWN, url, 'Bob');
+        clients.push(b);
         const aliceId = a.session.localId!;
 
         // Let both players land, then Alice runs right for ~1.5s while Bob idles
