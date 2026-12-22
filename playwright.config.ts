@@ -5,7 +5,7 @@ const PORT = 3417;
 // Browser smoke test (npm run smoke). WebGL runs on SwiftShader, so it works headless on CI too.
 export default defineConfig({
     testDir: 'e2e',
-    timeout: 60_000,
+    timeout: 120_000, // a passing match test takes up to ~45 s on a CI runner
     retries: process.env.CI ? 1 : 0,
     workers: 1, // software WebGL is CPU-heavy: one match at a time keeps the tick rate meaningful
     reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

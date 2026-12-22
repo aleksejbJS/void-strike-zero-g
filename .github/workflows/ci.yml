@@ -1,10 +1,10 @@
 name: CI
 
-# The quality gate: every pull request (and every push to main) must typecheck, lint, pass the tests and build.
+# The quality gate: every pull request must typecheck, lint, pass the tests and build.
+# On main, deploy.yml calls this workflow and publishes only after every job here passes.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
