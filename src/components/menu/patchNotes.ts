@@ -35,6 +35,10 @@ const BLAST = shots('blast');
 
 export const PATCH_NOTES: Record<Language, PatchNote[]> = {
     en: [
+        { version: '0.5.7', date: 'Dec 22, 2026', points: [
+            'Accounts, leaderboards and tournaments work again after an outage of the player database. The database is now checked every day.',
+            'Under the hood: an update goes live only after all automatic tests have passed.',
+        ] },
         { version: '0.5.6', date: 'Nov 30, 2026', points: [
             'Under the hood: the menus and the match screen are now checked for coding mistakes automatically before every update, like the rest of the game.',
         ] },
@@ -326,6 +330,10 @@ export const PATCH_NOTES: Record<Language, PatchNote[]> = {
         ] },
     ],
     ru: [
+        { version: '0.5.7', date: '22.12.2026', points: [
+            'Аккаунты, лидерборды и турниры снова работают после сбоя базы игроков. Теперь база проверяется каждый день.',
+            'Под капотом: обновление выходит только после того, как пройдены все автоматические тесты.',
+        ] },
         { version: '0.5.6', date: '30.11.2026', points: [
             'Под капотом: меню и экран матча теперь, как и остальная игра, автоматически проверяются на ошибки в коде перед каждым обновлением.',
         ] },

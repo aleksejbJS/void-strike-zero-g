@@ -1,5 +1,22 @@
 # Void Strike: Zero-G - Changelog
 
+## Version 0.5.7 (2026-12-22)
+
+No gameplay change.
+
+### 🗄️ Player database
+- The Supabase project was unreachable (last good ping Dec 16, failing by Dec 19), which took down sign-in, profiles, leaderboards and tournaments. Restored on Dec 22; the cause is not confirmed
+- The keep-alive ping runs daily instead of every 3 days, so an outage shows up within about a day
+
+### 🚦 Release gate (#51)
+- `deploy.yml` calls `ci.yml` and publishes only when typecheck, lint, tests, build and the browser smoke test pass. 0.5.6 went live although its CI run had failed
+- Session e2e: fixed spawns. A random spawn right beside a crate blocked the run and failed the test
+- Smoke test: Escape is retried until the match listens to keys; the movement check leaves time for respawns on slow runners
+
+### 📦 Dependencies (#52)
+- Compatible security updates: audit reports 28 → 10 in the client (development tools only), 6 → 2 in the server
+- Server overrides: `axios` under localtunnel, `uuid` under ngrok. `extract-zip` under ngrok has no fixed version
+
 ## Version 0.5.6 (2026-11-30)
 
 No gameplay change.
