@@ -31,5 +31,13 @@
     "@types/node": "^24.10.1",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "localtunnel": {
+      "axios": "^0.36.0"
+    },
+    "ngrok": {
+      "uuid": "^11.1.1"
+    }
   }
 }
