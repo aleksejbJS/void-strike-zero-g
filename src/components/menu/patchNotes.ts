@@ -32,9 +32,29 @@ const FLAG = shots('flag'), CAMERA = shots('camera'), EXPLOSION = shots('explosi
 const PREVIEWS = shots('previews'), DEATH = shots('death'), MOBILE_HUD = shots('mobile-hud');
 const FLAME = shots('flame'), MENU = shots('menu'), FIGHTERS = shots('fighters'), SMOKE = shots('smoke');
 const BLAST = shots('blast');
+const LAST_STOP_058 = shots('last-stop-058'), STATION_058 = shots('station-058'), TUNNELS_058 = shots('tunnels-058'), HUNGER_058 = shots('hunger-058');
 
 export const PATCH_NOTES: Record<Language, PatchNote[]> = {
     en: [
+        { version: '0.5.8', date: 'Dec 26, 2026', groups: [
+            { title: 'Last Stop', points: [
+                'The gas station now stands under a layered desert sunset that shifts as you move, with warm light in the shop windows',
+                'The basement has copper pipes, turning fans and amber work lamps',
+                'Shots and explosions light up nearby surfaces',
+            ], comparisons: [{ caption: 'Last Stop', ...LAST_STOP_058 }] },
+            { title: 'Station', points: [
+                'The main arena is now an orbital dock with huge windows onto a planet at sunrise',
+                'Pipes, lamps and airlock 03 fill the lower level; the platforms have clearer edges',
+            ], comparisons: [{ caption: 'Station', ...STATION_058 }] },
+            { title: 'Tunnels', points: [
+                'The mine opens into a deep teal cavern with cable cars, crystals and distant towers',
+                'A giant working drill turns inside the central block',
+            ], comparisons: [{ caption: 'Tunnels', ...TUNNELS_058 }] },
+            { title: 'Hunger Games', points: [
+                'The arena is now a night stadium: crowds, a hanging screen, spotlights and, higher up, a glass dome under the moon',
+                'You can now fly up to the three highest platforms and pick up the two railguns and the plasma gun there. An invisible ceiling used to block the way',
+            ], comparisons: [{ caption: 'Hunger Games', ...HUNGER_058 }] },
+        ] },
         { version: '0.5.7', date: 'Dec 22, 2026', points: [
             'Accounts, leaderboards and tournaments work again after an outage of the player database. The database is now checked every day.',
             'Under the hood: an update goes live only after all automatic tests have passed.',
@@ -330,6 +350,25 @@ export const PATCH_NOTES: Record<Language, PatchNote[]> = {
         ] },
     ],
     ru: [
+        { version: '0.5.8', date: '26.12.2026', groups: [
+            { title: 'Заправка', points: [
+                'Над заправкой многослойный закат в пустыне, который сдвигается при движении, а в окнах магазина горит тёплый свет',
+                'В подвале появились медные трубы, вращающиеся вентиляторы и янтарные рабочие лампы',
+                'Выстрелы и взрывы подсвечивают поверхности рядом',
+            ], comparisons: [{ caption: 'Заправка', ...LAST_STOP_058 }] },
+            { title: 'Станция', points: [
+                'Главная арена стала орбитальным доком с огромными окнами: за ними планета на рассвете',
+                'Внизу трубы, лампы и шлюз 03, а края платформ видны лучше',
+            ], comparisons: [{ caption: 'Станция', ...STATION_058 }] },
+            { title: 'Туннели', points: [
+                'Шахта открывается в глубокую бирюзовую пещеру с вагонетками на канатах, кристаллами и вышками вдали',
+                'Внутри центрального блока вращается гигантский бур',
+            ], comparisons: [{ caption: 'Туннели', ...TUNNELS_058 }] },
+            { title: 'Голодные игры', points: [
+                'Арена стала ночным стадионом: трибуны, подвесной экран, прожекторы, а наверху стеклянный купол под луной',
+                'Теперь можно долететь до трёх самых высоких платформ и забрать там два рельсотрона и плазмаган. Раньше путь закрывал невидимый потолок',
+            ], comparisons: [{ caption: 'Голодные игры', ...HUNGER_058 }] },
+        ] },
         { version: '0.5.7', date: '22.12.2026', points: [
             'Аккаунты, лидерборды и турниры снова работают после сбоя базы игроков. Теперь база проверяется каждый день.',
             'Под капотом: обновление выходит только после того, как пройдены все автоматические тесты.',
