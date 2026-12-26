@@ -5,6 +5,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { GameMode, MapId } from '../../../types';
+import { prepareMapArt, themeFor } from '../../../game/render/scene/mapLook';
 import { generateAssets } from '../../../game/systems/assets';
 import { FixedStepper } from '../../../game/systems/fixedStep';
 import { createDirector } from './previewDirector';
@@ -39,7 +40,9 @@ export const PreviewCanvas: React.FC<Props> = ({ script, mode, map, you, youText
         let teardown = () => {};
 
         const setup = async () => {
-            const [textures, app] = await Promise.all([generateAssets(), previewApp()]);
+            const [textures, app] = await Promise.all([
+                generateAssets(), previewApp(), prepareMapArt(themeFor(mode, map)),
+            ]);
             if (cancelled) return;
             const director = createDirector(script, mode, map, you);
             const renderer = createPreviewRenderer(app, director.state, textures, youText);

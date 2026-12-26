@@ -1,6 +1,7 @@
 import type { Platform } from '../../../../types';
 import { LAST_STOP_MATERIALS as MATERIAL, mapPoint } from '../../../data/lastStop/layout';
 import { LastStopArt, paintMaterial, paintProp, paintWear } from './artAssets';
+import { glow, rnd } from '../canvasKit';
 import { paintCanopy, paintShaftRim } from './roundedDetails';
 
 // Draw a cap on exposed ground edges. A taller neighboring slab can cover part of the surface.
@@ -22,7 +23,7 @@ const topRuns = (p: Platform, platforms: Platform[]): [number, number][] => {
 
 const shadeFace = (ctx: CanvasRenderingContext2D, p: Platform, strength: number) => {
     const gradient = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
-    gradient.addColorStop(0, 'rgba(245,181,111,0.10)');
+    gradient.addColorStop(0, 'rgba(255,151,72,0.09)');
     gradient.addColorStop(0.26, 'rgba(14,11,19,0)');
     gradient.addColorStop(1, `rgba(21,16,25,${strength})`);
     ctx.fillStyle = gradient;
@@ -31,6 +32,25 @@ const shadeFace = (ctx: CanvasRenderingContext2D, p: Platform, strength: number)
 
 const panels = (ctx: CanvasRenderingContext2D, p: Platform) => {
     const { x, y, w, h } = p;
+    if (w > 300 && h > 300) {
+        const grille = ctx.createLinearGradient(x, 0, x + w, 0);
+        grille.addColorStop(0, '#070a14');
+        grille.addColorStop(.5, '#35434c');
+        grille.addColorStop(1, '#0f0f1b');
+        ctx.fillStyle = grille;
+        ctx.fillRect(x + 28, y + 40, w - 56, 134);
+        for (let i = 0; i < 10; i++) {
+            ctx.fillStyle = '#040910b0';
+            ctx.fillRect(x + 30, y + 46 + i * 13, w - 60, 8);
+            ctx.fillStyle = '#96644a88';
+            ctx.fillRect(x + 30, y + 54 + i * 13, w - 60, 1);
+        }
+        ctx.fillStyle = '#eccb9088';
+        ctx.font = 'bold 52px Oswald, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('FUEL  •  03', x + w / 2, y + 240);
+        return;
+    }
     const rowH = h <= 110 ? h : 91;
     for (let top = y + 13; top + 19 < y + h - 9; top += rowH) {
         for (let left = x + 12; left + 24 < x + w - 9; left += 100) {
@@ -60,11 +80,17 @@ const brickDetails = (ctx: CanvasRenderingContext2D, p: Platform) => {
 
     ctx.strokeStyle = '#332a2b';
     ctx.lineWidth = 9;
-    ctx.beginPath();
-    ctx.moveTo(x + 35, y + h - 22); ctx.lineTo(x + 35, y + 113);
-    ctx.quadraticCurveTo(x + 35, y + 99, x + 50, y + 99);
-    ctx.lineTo(x + 117, y + 99);
-    ctx.stroke();
+    const pipe = new Path2D();
+    pipe.moveTo(x + 35, y + h - 22); pipe.lineTo(x + 35, y + 113);
+    pipe.quadraticCurveTo(x + 35, y + 99, x + 50, y + 99);
+    pipe.lineTo(x + 117, y + 99);
+    ctx.stroke(pipe);
+    ctx.save();
+    ctx.translate(-2, -2);
+    ctx.strokeStyle = '#cd7e49';
+    ctx.lineWidth = 1.5;
+    ctx.stroke(pipe);
+    ctx.restore();
     ctx.fillStyle = '#90715c';
     for (let top = y + 123; top < y + h - 28; top += 68) ctx.fillRect(x + 27, top, 16, 5);
 };
@@ -82,15 +108,21 @@ const body = (ctx: CanvasRenderingContext2D, art: LastStopArt, p: Platform) => {
         return;
     }
     if (color === MATERIAL.earth) {
-        paintMaterial(ctx, art.materials.earth, x, y, w, h, 'rgba(31,24,29,0.27)');
+        paintMaterial(ctx, art.materials.earth, x, y, w, h, 'rgba(15,13,28,0.13)');
     } else if (color === MATERIAL.masonry) {
-        paintMaterial(ctx, art.materials.brick, x, y, w, h, 'rgba(65,36,37,0.2)');
+        paintMaterial(ctx, art.materials.brick, x, y, w, h, 'rgba(40,22,32,0.23)');
         brickDetails(ctx, p);
     } else {
-        paintMaterial(ctx, art.materials.steel, x, y, w, h, 'rgba(48,42,36,0.23)');
+        paintMaterial(ctx, art.materials.steel, x, y, w, h, 'rgba(28,25,32,0.18)');
         panels(ctx, p);
     }
-    shadeFace(ctx, p, color === MATERIAL.earth ? 0.44 : 0.27);
+    shadeFace(ctx, p, color === MATERIAL.earth ? 0.50 : 0.27);
+    if (color === MATERIAL.earth && y < 1300 && h < 400) {
+        ctx.fillStyle = '#100f1bb3';
+        ctx.fillRect(x, y + h - 9, w, 9);
+        ctx.fillStyle = '#705348';
+        ctx.fillRect(x, y + h - 9, w, 1);
+    }
 };
 
 const shaftFrames = (ctx: CanvasRenderingContext2D, platforms: Platform[]) => {
@@ -105,20 +137,44 @@ const shaftFrames = (ctx: CanvasRenderingContext2D, platforms: Platform[]) => {
     }
 };
 
+const lip = (ctx: CanvasRenderingContext2D, art: LastStopArt, p: Platform, left: number, width: number) => {
+    const steel = p.color === MATERIAL.steel || p.color === MATERIAL.roof;
+    const h = steel ? 7 : Math.min(p.h, 17);
+    const y = p.y;
+    const shade = ctx.createLinearGradient(0, y, 0, y + h + 8);
+    shade.addColorStop(0, '#ffbb6377');
+    shade.addColorStop(.24, '#833f2622');
+    shade.addColorStop(.61, '#140f2077');
+    shade.addColorStop(.69, '#110c19a8');
+    shade.addColorStop(1, '#16122500');
+    if (!steel) paintMaterial(ctx, art.materials.concrete, left, y, width, h, 'rgba(57,36,39,.2)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(left, y, width, h + 8);
+    ctx.fillStyle = '#ffae57';
+    ctx.fillRect(left, y, width, 2.5);
+    ctx.fillStyle = '#ffe4aa';
+    ctx.fillRect(left, y, width, 1);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(left, y - 6, width, 15); ctx.clip();
+    ctx.translate(left + width * .44, y); ctx.scale(1, .055);
+    glow(ctx, 0, 0, Math.min(125, width * .6), '#ff9c31', .52);
+    ctx.restore();
+    paintWear(ctx, left, y + 1, width, y);
+    const r = rnd(left + y);
+    for (let x = left; x < left + width; x += 74 + r() * 105) {
+        ctx.fillStyle = '#181720aa';
+        ctx.fillRect(x, y + 1, 2, h - 1);
+        ctx.fillStyle = '#ffcf80aa';
+        ctx.fillRect(x + 2, y + 1, 1.5, h * .7);
+    }
+};
+
 export const paintSurfaces = (ctx: CanvasRenderingContext2D, art: LastStopArt, platforms: Platform[]) => {
     const visible = platforms.filter(p => p.color !== MATERIAL.boundary);
     for (const p of visible) body(ctx, art, p);
     for (const p of visible) {
         if (p.color === MATERIAL.cabinet) continue;
-        const isLedge = p.color === MATERIAL.steel && p.h < 43;
-        for (const [left, end] of topRuns(p, visible)) {
-            const color = isLedge ? '#c0904d' : p.color === MATERIAL.earth ? '#8e7460' : '#9f7360';
-            ctx.fillStyle = '#312730';
-            ctx.fillRect(left, p.y, end - left, 10);
-            ctx.fillStyle = color;
-            ctx.fillRect(left, p.y, end - left, 5);
-            paintWear(ctx, left, p.y + 1, end - left, p.y);
-        }
+        for (const [left, end] of topRuns(p, visible)) lip(ctx, art, p, left, end - left);
     }
     shaftFrames(ctx, visible);
 };

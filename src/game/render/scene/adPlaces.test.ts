@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { AdPlace, BACKDROP_CONTAINERS, DECAL_CONTAINER, Rect, STATION_AD_PLACES, layerToScreen, tiledRectsIn } from './adPlaces';
+import { cargo } from './station/dockTheme';
 import { themeFor } from './mapLook';
 import { MINE_AD_PLACES, MINE_DECOR_RECTS } from './themes/mineTheme';
 import { ARENA_AD_PLACES, ARENA_DECOR_RECTS } from './themes/arenaTheme';
@@ -14,7 +15,7 @@ const cameras = (x0: number, x1: number, y0: number, y1: number) => {
 
 // Each theme with the camera positions its maps can produce (between their outer walls)
 const THEMES: { name: string; places: AdPlace[]; decor: Rect[]; cams: { x: number; y: number }[] }[] = [
-    { name: 'station', places: STATION_AD_PLACES, decor: BACKDROP_CONTAINERS.map(([x, y, w, h]) => ({ x, y, w, h })), cams: cameras(-2000, 4000, -1000, 820) },
+    { name: 'station', places: STATION_AD_PLACES, decor: [...cargo, ...BACKDROP_CONTAINERS.map(([x, y, w, h]) => ({ x, y, w, h }))], cams: cameras(-2000, 4000, -1000, 820) },
     { name: 'mine', places: MINE_AD_PLACES, decor: MINE_DECOR_RECTS, cams: cameras(-2000, 4000, -900, 900) },
     { name: 'arena', places: ARENA_AD_PLACES, decor: ARENA_DECOR_RECTS, cams: cameras(-2800, 5800, -1800, 1400) },
     // The Pit's camera follows fighters inside its 2600x1400 box
@@ -35,13 +36,12 @@ describe.each(THEMES)('$name ad places', ({ places, decor, cams }) => {
     });
 
     it('wall places are never hidden behind the background decor', () => {
-        for (const cam of cams) {
-            for (const place of places.filter(p => p.layer === 'wall')) {
+        for (const place of places.filter(p => p.layer === 'wall')) {
+            const blocked = cams.find(cam => {
                 const poster = layerToScreen(place, 'wall', cam, 1280, 720);
-                for (const c of decor) {
-                    expect(overlaps(poster, layerToScreen(c, 'mid', cam, 1280, 720)), `${place.id} behind decor at ${cam.x},${cam.y}`).toBe(false);
-                }
-            }
+                return decor.some(c => overlaps(poster, layerToScreen(c, 'mid', cam, 1280, 720)));
+            });
+            expect(blocked, place.id + ' hidden at camera position').toBeUndefined();
         }
     });
 
@@ -57,6 +57,7 @@ describe('station sticker', () => {
     it('the sticker container does not collide with the other cargo', () => {
         const decal = STATION_AD_PLACES.find(p => p.kind === 'decal')!;
         const box = { x: decal.x - DECAL_CONTAINER.padX, y: decal.y - DECAL_CONTAINER.padTop, w: decal.w + DECAL_CONTAINER.padX * 2, h: decal.h + DECAL_CONTAINER.padTop + DECAL_CONTAINER.padBottom };
+        cargo.forEach(item => expect(overlaps(box, item, 0)).toBe(false));
         BACKDROP_CONTAINERS.forEach(([x, y, w, h]) => expect(overlaps(box, { x, y, w, h }, 0)).toBe(false)); // side by side is fine
     });
 
