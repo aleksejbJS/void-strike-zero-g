@@ -3,7 +3,7 @@
 // arena) supplies the art; this builds it once per map and update() only moves and animates.
 
 import { Container, Sprite, TilingSprite } from 'pixi.js';
-import { Platform, Vector2 } from '../../../types';
+import { GameState, Platform, Vector2 } from '../../../types';
 import { buildBeacons, buildLamps, buildPostFx, buildSpotlights, updateBeacons, updateLamps, updateSpotlights } from './stationLights';
 import { AdLayer, LAYER_DEPTH, Rect, tiledRectsIn } from './adPlaces';
 import { AdPlaceView, buildAdPlace, updateAdPlace } from './adFrames';
@@ -20,7 +20,7 @@ export interface SceneHosts {
 }
 
 export interface MapScene {
-    update(camera: Vector2, now: number, screenW: number, screenH: number): void;
+    update(camera: Vector2, now: number, screenW: number, screenH: number, state?: GameState): void;
     destroy(): void;
     adPlaces: AdPlaceView[];
     /** Screen position of a parallax layer's origin for the current camera (used by the ad overlay). */
@@ -59,7 +59,6 @@ const buildThemedScene = (hosts: SceneHosts, platforms: Platform[], theme: Scene
     const mid = tiling(theme.mid());
     const midDecor = new Container();
     backdrop.addChild(far, ...(hero ? [hero] : []), wall, wallDecor, mid, midDecor);
-    hosts.stage.addChildAt(backdrop, 0);
 
     theme.decor.forEach(d => {
         const s = new Sprite(bakedTexture(d.bake()));
@@ -69,11 +68,9 @@ const buildThemedScene = (hosts: SceneHosts, platforms: Platform[], theme: Scene
     const beacons = buildBeacons(midDecor, theme.beacons ?? []);
     const spotlights = buildSpotlights(midDecor, theme.spotlights ?? []);
 
-    const adPlaces = withAds ? theme.adPlaces.map(buildAdPlace) : [];
-    adPlaces.forEach(v => (v.place.layer === 'wall' ? wallDecor : midDecor).addChild(v.root));
-
     // Platform art and lamps, in world space
     const art = new Container();
+    const machines: ((seconds: number) => void)[] = [];
     platforms.forEach((p, i) => {
         const res = deckRes(p);
         theme.platform(p, 40 + i * 9, res).forEach(piece => {
@@ -82,12 +79,20 @@ const buildThemedScene = (hosts: SceneHosts, platforms: Platform[], theme: Scene
             s.scale.set(1 / res);
             art.addChild(s);
         });
+        const tick = theme.machinery?.(p, art);
+        if (tick) machines.push(tick);
     });
     const lampLayer = new Container();
     const lamps = theme.lamps ? buildLamps(platforms, lampLayer, theme.lamps.color) : [];
-    hosts.platformHost.addChild(art, lampLayer);
+
+    const animate = theme.animate?.({ backdrop, far, wall, wallDecor, mid, midDecor, lampLayer, preview: !withAds });
+
+    const adPlaces = withAds ? theme.adPlaces.map(buildAdPlace) : [];
+    adPlaces.forEach(v => (v.place.layer === 'wall' ? wallDecor : midDecor).addChild(v.root));
 
     const post = buildPostFx();
+    hosts.stage.addChildAt(backdrop, 0);
+    hosts.platformHost.addChild(art, lampLayer);
     hosts.stage.addChildAt(post.root, hosts.stage.getChildIndex(hosts.world) + 1);
 
     let lastW = 0, lastH = 0;
@@ -100,7 +105,7 @@ const buildThemedScene = (hosts: SceneHosts, platforms: Platform[], theme: Scene
         adPlaces,
         layerOrigin,
         midSolidsIn: (target, camera, w, h) => (theme.midOccluders ? tiledRectsIn(theme.midOccluders, layerOrigin('mid', camera, w, h), target) : []),
-        update(camera, now, w, h) {
+        update(camera, now, w, h, state) {
             if (w !== lastW || h !== lastH) {
                 [far, wall, mid].forEach(t => { t.width = w; t.height = h; });
                 post.resize(w, h);
@@ -112,10 +117,12 @@ const buildThemedScene = (hosts: SceneHosts, platforms: Platform[], theme: Scene
             const wo = layerOrigin('wall', camera, w, h), mo = layerOrigin('mid', camera, w, h);
             wall.tilePosition.set(wo.x, wo.y); wallDecor.position.set(wo.x, wo.y);
             mid.tilePosition.set(mo.x, mo.y); midDecor.position.set(mo.x, mo.y);
+            machines.forEach(tick => tick(t));
             updateLamps(lamps, t);
             updateBeacons(beacons, t);
             updateSpotlights(spotlights, t);
             adPlaces.forEach(v => updateAdPlace(v, now));
+            animate?.(camera, now, w, h, state);
             post.update(t);
         },
         destroy() {

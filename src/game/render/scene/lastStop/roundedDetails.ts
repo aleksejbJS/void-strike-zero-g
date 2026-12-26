@@ -1,4 +1,3 @@
-import { glow } from '../canvasKit';
 import { paintMaterial, paintWear } from './artAssets';
 import type { LastStopArt } from './artAssets';
 
@@ -34,8 +33,15 @@ export const paintCanopy = (
     ctx.fillStyle = shade;
     ctx.fillRect(x, y, w, h);
     const pinstripe = y + h * 0.43;
-    ctx.fillStyle = enamel ? '#c5ab83' : '#926958';
+    ctx.fillStyle = enamel ? '#ff410d' : '#bf8142';
     ctx.fillRect(x, pinstripe, w, enamel ? 8 : 3);
+    if (enamel) {
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = '#ff3700';
+        ctx.fillStyle = '#ffde87';
+        ctx.fillRect(x, pinstripe + 2, w, 3);
+        ctx.shadowBlur = 0;
+    }
     ctx.fillStyle = 'rgba(228,165,107,0.43)';
     ctx.fillRect(x, pinstripe, w, 1);
     paintWear(ctx, x + 3, y + h * 0.24, w - 6, x + y);
@@ -43,40 +49,6 @@ export const paintCanopy = (
     curvedFascia(ctx, box);
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = '#3f2930';
-    ctx.stroke();
-};
-
-const archPath = (ctx: CanvasRenderingContext2D, box: ArtBox, radius: number) => {
-    const { x, y, w, h } = box;
-    ctx.beginPath();
-    ctx.moveTo(x, y + h);
-    ctx.lineTo(x, y + radius);
-    ctx.ellipse(x + w / 2, y + radius, w / 2, radius, 0, Math.PI, Math.PI * 2);
-    ctx.lineTo(x + w, y + h);
-};
-
-/** Recess seen in the back wall of a room or a tunnel. */
-export const paintArch = (
-    ctx: CanvasRenderingContext2D, art: LastStopArt, box: ArtBox, tone: 'warm' | 'dim',
-) => {
-    const { x, y, w, h } = box;
-    const r = Math.min(78, w * 0.33, h * 0.44);
-    const warm = tone === 'warm';
-    ctx.save();
-    archPath(ctx, box, r);
-    ctx.closePath();
-    ctx.clip();
-    paintMaterial(ctx, art.materials.steel, x, y, w, h, warm ? 'rgba(27,21,27,0.74)' : 'rgba(28,25,32,0.48)');
-    glow(ctx, x + w / 2, y + 53, w * 0.62, '#c58d58', warm ? 0.38 : 0.15);
-    ctx.restore();
-    const inset = Math.min(16, w * 0.1);
-    archPath(ctx, box, r);
-    ctx.strokeStyle = warm ? '#614640' : '#494044';
-    ctx.lineWidth = inset;
-    ctx.stroke();
-    archPath(ctx, { x: x - 4, y: y - 4, w: w + 8, h: h + 4 }, r + 4);
-    ctx.strokeStyle = warm ? 'rgba(202,153,112,0.58)' : 'rgba(144,122,110,0.44)';
-    ctx.lineWidth = 2.5;
     ctx.stroke();
 };
 

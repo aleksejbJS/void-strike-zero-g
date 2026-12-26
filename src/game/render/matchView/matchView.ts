@@ -84,7 +84,7 @@ export const createMatchView = async (host: HTMLElement): Promise<MatchView> => 
             if (state.mode === GameMode.HUNGER_GAMES) drawZoneOverlay(zoneLayer, state.hungerZone, now);
             else zoneLayer.clear();
             syncVisuals(view, world, gameLayer, decalLayer, uiLayer, state, cache, shakeRef, NO_MOUSE, null, null, null, null, null, NO_LOCAL_ID);
-            look.update(state.camera, now, view.w, view.h);
+            look.update(state.camera, now, view.w, view.h, state);
             ads?.update(state, now, view.w, view.h, view.zoom);
             app.render();
         },

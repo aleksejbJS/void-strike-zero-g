@@ -1,5 +1,40 @@
 # Void Strike: Zero-G - Changelog
 
+## Version 0.5.8 (2026-12-26)
+
+New environment art for four maps. Colliders, jump gaps, pickup positions, HUD and fighters are unchanged; the one gameplay change is the Hunger Games flight limit below.
+
+### ⛽ Last Stop
+- Layered sunset with parallax (mesas, power lines, water tower), warm shop interiors, worn concrete and brick edges; the basement gets a service bay with pipes, turning fans and lamps
+- Shots and explosions briefly light nearby surfaces (`surfaceLighting.ts`), with contact shadows under grounded fighters
+- Spec: `docs/plans/2026-12-24-graphics-upgrade-spec.md`
+
+![Last Stop](docs/media/last-stop-court.webp)
+
+### 🛰️ Station: Orbital Dock 03
+- Panoramic windows over a planet at sunrise, a passing tug, airlock 03, copper service lines, new deck art. Used by every mode played on Station
+- Spec: `docs/plans/2026-12-24-station-spec.md`
+
+![Station](docs/media/station-dock.webp)
+
+### ⛏️ Tunnels: Shaft 07
+- Teal cavern with cable cars, headframes and crystals; lift shafts, mine cart and the turning D-07 drill in the central block (decor: no damage or collision of its own)
+- Spec: `docs/plans/2026-12-24-tunnels-spec.md`
+
+![Tunnels](docs/media/tunnels-east.webp)
+
+### 👑 Hunger Games: Crown Dome
+- Night stadium with grandstands, a suspended broadcast screen, spotlights and a cable camera; climbing leads to a moonlit glass dome
+- **Gameplay:** the shared flight limit (Y = −500) no longer applies in Hunger Games, so the three upper platforms with two railguns and a plasma gun can be reached. Other modes keep the limit (`hungerHeight.test.ts`). A self-hosted dedicated server needs a restart on this version
+- Spec: `docs/plans/2026-12-25-hunger-spec.md`
+
+![Hunger Games](docs/media/hunger-ring.webp)
+
+### 🔧 Under the hood
+- If the new Station, Tunnels or Hunger Games images fail to load, the previous art stays and the map remains playable; the menu preview uses the same new art
+- Editable Blender sources and export steps: `art/last-stop`, `art/station`, `art/tunnels`, `art/hunger`
+- Not measured: physical phones and hardware GPUs. Frame times were compared in headless Chromium only (numbers in the specs)
+
 ## Version 0.5.7 (2026-12-22)
 
 No gameplay change.

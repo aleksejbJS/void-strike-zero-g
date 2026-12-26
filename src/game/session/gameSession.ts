@@ -122,7 +122,7 @@ export class GameSession {
         app.ticker.add(() => {
             const now = Date.now();
             const view = this.view();
-            look.update(o.state.current.camera, now, view.w, view.h);
+            look.update(o.state.current.camera, now, view.w, view.h, o.state.current);
             ads.update(o.state.current, now, view.w, view.h, view.zoom);
             // Fire burning in place (splash fire, burning fighters) crackles
             playFlameCrackle(this.cache.flameFx?.burning ?? 0, app.ticker.deltaMS, o.muted());

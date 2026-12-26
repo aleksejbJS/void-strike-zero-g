@@ -1,13 +1,16 @@
 import { assetUrl } from '../../../../assetUrl';
 import { makeCanvas } from '../canvasKit';
 
-type Material = 'brick' | 'steel' | 'earth' | 'wood';
-type Prop = 'pump' | 'door' | 'window' | 'generator' | 'cabinet' | 'tv';
+type Material = 'brick' | 'steel' | 'earth' | 'concrete';
+type Prop = 'pump' | 'door' | 'generator' | 'cabinet';
 
 export interface LastStopArt {
     materials: Record<Material, HTMLCanvasElement>;
     props: Record<Prop, HTMLCanvasElement>;
-    dusk?: HTMLImageElement;
+    sky: HTMLImageElement;
+    tunnel: HTMLImageElement;
+    facade: HTMLImageElement;
+    fan: HTMLCanvasElement;
 }
 
 const asset = (name: string) => new Promise<HTMLImageElement>((resolve, reject) => {
@@ -54,6 +57,13 @@ const propTile = (atlas: HTMLImageElement, col: number, row: number) => {
     return cut.canvas;
 };
 
+// Blender exports the pump and impeller side by side at a fixed orthographic scale.
+const machine = (atlas: HTMLImageElement, left: number, width: number, height: number) => {
+    const { canvas, ctx } = makeCanvas(width, height);
+    ctx.drawImage(atlas, left, 0, width, height, 0, 0, width, height);
+    return canvas;
+};
+
 let cachedArt: Promise<LastStopArt> | undefined;
 let loadedPump: HTMLCanvasElement | undefined;
 
@@ -61,25 +71,21 @@ export const lastStopPumpArt = () => loadedPump;
 
 export const loadLastStopArt = (): Promise<LastStopArt> => {
     cachedArt ??= Promise.all([
-        asset('materials'), asset('props'), asset('dusk').catch((error: unknown) => {
-            console.warn('Last Stop will use its painted sky.', error);
-            return undefined;
-        }),
-    ]).then(([tiles, props, dusk]) => ({
-        dusk,
+        asset('tiles'), asset('props'), asset('sky'), asset('facade'), asset('tunnel'), asset('machines'),
+    ]).then(([tiles, props, sky, facade, tunnel, machines]) => ({
+        sky, facade, tunnel,
+        fan: machine(machines, 256, 512, 512),
         materials: {
-            brick: materialTile(tiles, 0, 0, 256),
+            brick: materialTile(tiles, 0, 0, 218),
             steel: materialTile(tiles, 1, 0, 320),
             earth: materialTile(tiles, 0, 1, 484),
-            wood: materialTile(tiles, 1, 1, 336),
+            concrete: materialTile(tiles, 1, 1, 336),
         },
         props: {
-            pump: (loadedPump = propTile(props, 0, 0)),
+            pump: (loadedPump = machine(machines, 0, 256, 494)),
             door: propTile(props, 1, 0),
-            window: propTile(props, 2, 0),
             generator: propTile(props, 0, 1),
             cabinet: propTile(props, 1, 1),
-            tv: propTile(props, 2, 1),
         },
     })).catch((error: unknown) => {
         cachedArt = undefined;
