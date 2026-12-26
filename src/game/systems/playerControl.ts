@@ -91,8 +91,8 @@ export const applyPlayerMovement = (state: GameState, p: Entity, controls: Playe
         p.vel.x *= HTF_CARRIER_SLOWDOWN;
     }
 
-    // Top boundary of the map
-    if (p.pos.y < MAP_CEILING_Y) {
+    // Hunger Games has a solid roof and a shrinking zone above the other maps' flight limit.
+    if (state.mode !== GameMode.HUNGER_GAMES && p.pos.y < MAP_CEILING_Y) {
         p.pos.y = MAP_CEILING_Y;
         if (p.vel.y < 0) p.vel.y = 0;
     }
