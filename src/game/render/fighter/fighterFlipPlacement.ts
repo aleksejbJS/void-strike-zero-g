@@ -13,7 +13,7 @@ export const FLIP_CENTER_PX = STANDING_HEIGHT / 2;
 const gunMatrix = new Matrix();
 
 /** Root at the feet (lifted by `hop`), turned by `angle` about the body centre; gun layer counter-placed. */
-export function applyFlip(view: FighterView, angle: number, hop: number): void {
+export function applyFlip(view: Pick<FighterView, 'root' | 'gunLayer'>, angle: number, hop: number): void {
     const { root, gunLayer } = view;
     if (angle === 0) {
         root.rotation = 0;

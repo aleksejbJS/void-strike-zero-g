@@ -46,6 +46,8 @@ export interface FighterView {
 }
 
 export interface FighterFrame {
+    phase?: number;
+    direction?: number;
     expression?: FighterExpression;
     pose: FighterPose;
     look: FighterLook;

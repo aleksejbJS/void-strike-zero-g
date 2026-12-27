@@ -9,6 +9,7 @@ import type { FixedStepper } from '../systems/fixedStep';
 import type { ClientSession } from '../net/clientSession';
 import type { PressLatch } from '../input/pressLatch';
 import { drawBotPaths } from '../render/botPathOverlay';
+import { beginCombatFrame } from '../render/live/layer';
 import { drawMarks } from '../render/effects/marksView';
 import { screenToWorld, Viewport } from '../render/viewport';
 import { isLastStop } from '../data/lastStop/layout';
@@ -49,8 +50,10 @@ export interface FrameDeps {
 
 const render = (d: FrameDeps, view: Viewport, store: StoreHud) => {
     const { layers } = d;
+    const combat = beginCombatFrame(layers.game);
     syncVisuals(view, layers.world, layers.game, layers.decals, layers.ui, d.state(), d.cache, d.shake, d.input.mouse.current,
         ...store, d.localId());
+    combat?.finish();
 };
 
 /** Offline, after the last fighter stands: follow the champion and keep drawing, no input or physics. */

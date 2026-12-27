@@ -14,6 +14,7 @@ import { fighterInSmoke, fighterSmokeVisibility } from './smokeVisibility';
 import { spawnShieldAlpha } from './spawnShieldBlink';
 import { drawTankWarning, placeTankHalo } from './tankWarning';
 import { glowTexture } from './effects/glowTextures';
+import { drawCombatant } from './live/layer';
 
 // Height of the weapon above the feet, used to aim from the right spot on screen
 const AIM_HEIGHT = 49;
@@ -76,9 +77,12 @@ export const updatePlayerVisual = (
     c.position.set(p.pos.x, p.pos.y);
 
     const frame = animator.frame(p, aimOf(p, camera, mouse, screenW, screenH, isLocal), now, textures, game);
-    drawFighter(view, frame);
-    // A one-legged hop lifts the fighter (the contact shadow stays on the deck); a double jump turns it once
-    applyFlip(view, frame.flipAngle ?? 0, frame.hop ?? 0);
+    const offscreen = Math.abs(p.pos.x - camera.x) > screenW / 2 + 110 || Math.abs(p.pos.y - camera.y) > screenH / 2 + 120;
+    view.root.visible = !drawCombatant(c, frame, now, p.team, offscreen);
+    if (view.root.visible) {
+        drawFighter(view, frame);
+        applyFlip(view, frame.flipAngle ?? 0, frame.hop ?? 0);
+    }
     const shadow = c.getChildByLabel('contactShadow');
     if (shadow) shadow.visible = p.isGrounded;
 
