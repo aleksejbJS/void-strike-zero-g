@@ -5,6 +5,8 @@ import React, { useMemo, useState } from 'react';
 import { GameMode, MapId } from '../../../types';
 import { useUIStore } from '../../../store/uiStore';
 import { currentBuild } from '../../../game/build/currentBuild';
+import { migrateCharacter } from '../../../game/build/characterMigration';
+import { PLAYER_KEYS, readStored } from '../../../store/playerStorage';
 import { Stage } from '../previewParts';
 import type { Translate } from '../types';
 import { LiveScene } from './liveScenes';
@@ -44,12 +46,15 @@ export const LiveStage: React.FC<Props> = ({ mode, map, live, label, t, Schemati
     );
 };
 
-/** The viewer's own fighter, as set up in the character builder. */
+/** The viewer's own fighter, converted from the saved choices the same way as on the setup screen. */
 const useYouLook = (): YouLook => {
     const { state } = useUIStore();
-    const { headColor, torsoColor, armColor, legColor, jetpackColor, selectedSkin } = state;
-    return useMemo(() => ({
-        head: headColor, torso: torsoColor, arms: armColor, legs: legColor, jetpack: jetpackColor,
-        skinId: selectedSkin, build: currentBuild(),
-    }), [headColor, torsoColor, armColor, legColor, jetpackColor, selectedSkin]);
+    const { headColor, torsoColor, armColor, legColor, jetpackColor, playerColor, selectedSkin } = state;
+    return useMemo(() => {
+        const { build, colors } = migrateCharacter(selectedSkin, currentBuild(), {
+            torso: torsoColor || playerColor, head: headColor || playerColor, arms: armColor || playerColor,
+            legs: legColor || '#475569', jetpack: jetpackColor || '#ef4444',
+        }, { headIsFallback: readStored(PLAYER_KEYS.head) === null });
+        return { ...colors, skinId: selectedSkin, build };
+    }, [headColor, torsoColor, armColor, legColor, jetpackColor, playerColor, selectedSkin]);
 };

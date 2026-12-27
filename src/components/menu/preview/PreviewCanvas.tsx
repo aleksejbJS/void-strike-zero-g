@@ -6,11 +6,13 @@
 import React, { useEffect, useRef } from 'react';
 import { GameMode, MapId } from '../../../types';
 import { prepareMapArt, themeFor } from '../../../game/render/scene/mapLook';
+import { isBodyId } from '../../../game/build/bodyTypes';
 import { generateAssets } from '../../../game/systems/assets';
 import { FixedStepper } from '../../../game/systems/fixedStep';
 import { createDirector } from './previewDirector';
 import { createPreviewRenderer } from './previewRenderer';
 import { clearPreviewStage, previewApp } from './previewApp';
+import { openPreviewFighters } from './previewFighters';
 import { ModeScript } from './previewScript';
 import { actorEntityId, YouLook } from './previewWorld';
 
@@ -38,14 +40,16 @@ export const PreviewCanvas: React.FC<Props> = ({ script, mode, map, you, youText
     useEffect(() => {
         let cancelled = false;
         let teardown = () => {};
+        const director = createDirector(script, mode, map, you);
+        const bodies = director.state.players.map(p => p.build?.body).filter(isBodyId);
+        const fighters = openPreviewFighters([...new Set(bodies)]);
 
         const setup = async () => {
             const [textures, app] = await Promise.all([
-                generateAssets(), previewApp(), prepareMapArt(themeFor(mode, map)),
+                generateAssets(), previewApp(), prepareMapArt(themeFor(mode, map)), fighters.ready,
             ]);
             if (cancelled) return;
-            const director = createDirector(script, mode, map, you);
-            const renderer = createPreviewRenderer(app, director.state, textures, youText);
+            const renderer = createPreviewRenderer(app, director.state, textures, youText, fighters.batch);
             const labelled = script.actors.find(a => a.label);
             const labelledId = labelled ? actorEntityId(labelled.id) : null;
             host.current?.replaceChildren(app.canvas);
@@ -84,6 +88,7 @@ export const PreviewCanvas: React.FC<Props> = ({ script, mode, map, you, youText
         return () => {
             cancelled = true;
             teardown();
+            fighters.release();
         };
     }, [script, mode, map, you, youText]);
 
