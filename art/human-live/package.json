@@ -1,0 +1,17 @@
+{
+  "name": "human-live",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 3041"
+  },
+  "dependencies": {
+    "three": "https://registry.npmjs.org/three/-/three-0.170.0.tgz"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.2.1",
+    "@gltf-transform/functions": "4.2.1",
+    "meshoptimizer": "0.23.0",
+    "sharp": "0.33.5"
+  }
+}

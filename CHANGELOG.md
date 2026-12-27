@@ -1,5 +1,27 @@
 # Void Strike: Zero-G - Changelog
 
+## Version 0.5.9 (2026-12-27)
+
+Live 3D fighters in matches. Physics, hit zones, aim, weapons, saved builds and network messages are unchanged.
+
+### 🧍 Fighters
+- Human, Female Human, Robot, Toxic and Cat are drawn from their own animated Blender models, for the local player, bots and remote players
+- Each has its own skeleton: gait, airborne legs, arm aiming, smooth standing / kneeling / prone transitions and a jetpack that slides down the back in prone
+- Team color, the chosen flame color, weapon art, recoil, muzzle flash, smoke, spawn shield and the lost-leg state carry over
+- Specs: `docs/plans/2026-12-25-fighters-spec.md`, `2026-12-26-roster-spec.md`, `2026-12-27-live-fighters-spec.md`
+
+![Live fighters](docs/media/live-fighters.webp)
+
+### 🔧 Under the hood
+- `src/game/render/live`: one shared three.js canvas (up to 9 visible fighters) composited into the Pixi player layer. three.js and the models (1.7-2.1 MB each) load on demand
+- The illustrated fighters stay as the fallback while loading, without WebGL2, after a render error and beyond 9 visible fighters
+- Editable Blender sources, generators and the exporter: `art/human-live`, `scripts/human-live`, `scripts/roster`
+
+### ⚠️ Known limits
+- Matches show the authored outfit: builder parts other than body and flame color are saved but not drawn on the 3D models yet
+- Menu and setup previews, spectator tiles and ragdolls still use the illustrated fighters
+- Not measured: frame rate on physical phones and hardware GPUs
+
 ## Version 0.5.8 (2026-12-26)
 
 New environment art for four maps. Colliders, jump gaps, pickup positions, HUD and fighters are unchanged; the one gameplay change is the Hunger Games flight limit below.

@@ -126,7 +126,7 @@ export class FighterAnimator {
         }
         m.fire.update(game, this.flames, p, { pose, grip, facing, hop }, since, now);
         return {
-            pose, grip, weapon, facing,
+            pose, grip, weapon, facing, phase: m.phase, direction: moveDir,
             weaponType: p.weapon.type,
             look,
             flame: state === 'fly',

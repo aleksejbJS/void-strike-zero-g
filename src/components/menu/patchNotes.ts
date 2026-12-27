@@ -33,9 +33,18 @@ const PREVIEWS = shots('previews'), DEATH = shots('death'), MOBILE_HUD = shots('
 const FLAME = shots('flame'), MENU = shots('menu'), FIGHTERS = shots('fighters'), SMOKE = shots('smoke');
 const BLAST = shots('blast');
 const LAST_STOP_058 = shots('last-stop-058'), STATION_058 = shots('station-058'), TUNNELS_058 = shots('tunnels-058'), HUNGER_058 = shots('hunger-058');
+// Before: the 0.5.0 fighters, already shipped as that release's "after" picture
+const FIGHTERS_059 = { before: FIGHTERS.after, after: assetUrl('assets/patch/fighters-059-after.jpg') };
 
 export const PATCH_NOTES: Record<Language, PatchNote[]> = {
     en: [
+        { version: '0.5.9', date: 'Dec 27, 2026', groups: [
+            { title: 'Fighters', points: [
+                'All five fighters are now live 3D models in matches: new faces, outfits and painted lighting',
+                'They run, kneel, go prone and get up smoothly, and the jetpack slides down the back when a fighter lies down',
+                'For now matches show each fighter in its new standard outfit with your flame color; other customization is still saved and shown in the menu',
+            ], comparisons: [{ caption: 'Fighters', ...FIGHTERS_059 }] },
+        ] },
         { version: '0.5.8', date: 'Dec 26, 2026', groups: [
             { title: 'Last Stop', points: [
                 'The gas station now stands under a layered desert sunset that shifts as you move, with warm light in the shop windows',
@@ -350,6 +359,13 @@ export const PATCH_NOTES: Record<Language, PatchNote[]> = {
         ] },
     ],
     ru: [
+        { version: '0.5.9', date: '27.12.2026', groups: [
+            { title: 'Бойцы', points: [
+                'Все пять бойцов в матчах стали живыми 3D-моделями: новые лица, одежда и рисованный свет',
+                'Они плавно бегут, встают на колено, ложатся и поднимаются, а джетпак сдвигается по спине, когда боец лежит',
+                'Пока в матче у каждого бойца новый стандартный наряд и ваш цвет пламени; остальные настройки внешности сохранены и видны в меню',
+            ], comparisons: [{ caption: 'Бойцы', ...FIGHTERS_059 }] },
+        ] },
         { version: '0.5.8', date: '26.12.2026', groups: [
             { title: 'Заправка', points: [
                 'Над заправкой многослойный закат в пустыне, который сдвигается при движении, а в окнах магазина горит тёплый свет',

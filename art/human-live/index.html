@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Human · Void Strike</title>
+  <link rel="stylesheet" href="./stage.css">
+</head>
+<body>
+  <header><span>VOID STRIKE</span><div id="cast" role="navigation" aria-label="Персонажи"></div><div><button id="portrait">Портрет</button> <button id="reset">Вид сбоку</button></div></header>
+  <main><canvas aria-label="Объёмные модели бойцов"></canvas><div id="status">Загрузка модели…</div></main>
+  <footer>
+    <div><button id="play">Пуск</button>
+    <input id="frame" aria-label="Кадр" type="range" min="1" max="238" value="1">
+    <output>001</output></div>
+    <nav>
+      <button data-frame="1">Стойка</button>
+      <button data-frame="44">На колене</button>
+      <button data-frame="105">Лёжа</button>
+      <button id="speed">1×</button>
+    </nav>
+    <small>Потяни, чтобы повернуть модель · Колесо для приближения</small>
+  </footer>
+  <script type="module" src="./stage.js"></script>
+</body>
+</html>
