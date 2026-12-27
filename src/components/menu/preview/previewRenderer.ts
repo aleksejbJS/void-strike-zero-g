@@ -13,6 +13,7 @@ import { BeamView } from '../../../game/render/projectiles/beamView';
 import { SmokeView } from '../../../game/render/effects/smokeView';
 import { FlameFx } from '../../../game/render/flame/flameFx';
 import { CoverView } from '../../../game/render/cover/coverView';
+import { beginSharedCombatFrame, type CombatBatch } from '../../../game/render/live/layer';
 import { STAGE_H, STAGE_W, toStage, VIEW_CENTER, VIEW_SCALE } from './previewWorld';
 
 const OFF_SCREEN = { x: -100, y: -100 }; // the renderer draws a cursor at the mouse
@@ -23,7 +24,10 @@ export interface PreviewRenderer {
     destroy(): void;
 }
 
-export const createPreviewRenderer = (app: Application, state: GameState, textures: Record<string, Texture>, youText: string): PreviewRenderer => {
+/** `fighters` gives the 3D batch once there is one; without it the fighters are illustrated. */
+export const createPreviewRenderer = (
+    app: Application, state: GameState, textures: Record<string, Texture>, youText: string, fighters: () => CombatBatch | null = () => null,
+): PreviewRenderer => {
     const world = new Container();
     world.scale.set(VIEW_SCALE);
     app.stage.addChild(world);
@@ -64,7 +68,10 @@ export const createPreviewRenderer = (app: Application, state: GameState, textur
         draw(s, labelledId) {
             // The preview frames the world itself (VIEW_SCALE): the renderer draws on the canvas 1:1
             const view: Viewport = { zoom: 1, w: app.screen.width, h: app.screen.height };
+            const batch = fighters();
+            if (batch) beginSharedCombatFrame(gameLayer, batch);
             syncVisuals(view, world, gameLayer, decalLayer, uiLayer, s, cache, shake, OFF_SCREEN, null, null, null, null, null, '');
+            batch?.finish();
             if (s.hungerZone) drawZoneOverlay(zoneLayer, s.hungerZone);
             look.update(VIEW_CENTER, Date.now(), STAGE_W, STAGE_H);
             const labelled = labelledId ? s.players.find(p => p.id === labelledId && !p.dead) : undefined;

@@ -5,6 +5,9 @@ varying vec3 vN;
 varying vec3 tint;
 varying vec2 paintUV;
 uniform float edge;
+#ifdef FITTING
+    varying vec3 rest;
+#endif
 #ifdef COMBAT
     attribute float rearWeight;
     varying float rear;
@@ -12,6 +15,9 @@ uniform float edge;
 void main(){
     #ifdef COMBAT
         rear = rearWeight;
+    #endif
+    #ifdef FITTING
+        rest = position;
     #endif
     #include <beginnormal_vertex>
     #include <skinbase_vertex>
@@ -43,6 +49,8 @@ uniform float hair;
 #ifdef COMBAT
     varying float rear;
     uniform bool wounded;
+#endif
+#ifdef FITTING
     uniform vec3 accent;
     uniform vec3 flash;
 #endif
@@ -60,6 +68,9 @@ void main(){
     float rim = pow(1.-clamp(n.z,0.,1.),3.25);
     float back = max(0.,dot(n,normalize(vec3(-1.,.51,0.))));
     vec3 albedo = painted ? texture2D(paintMap,paintUV).rgb : pigment;
+    #ifdef FITTING
+        albedo = customise(albedo);
+    #endif
     vec3 c = albedo*mix(vec3(.65,.62,.76),vec3(1.13,1.,.90),wrap)*tone;
     c += vec3(1.,.73,.42)*highlight;
     c += vec3(1.,.80,.46)*metal*smoothstep(.982,.995,shine)*.59;
@@ -68,7 +79,7 @@ void main(){
     c += hair*vec3(.94,.49,.136)*pow(max(0.,dot(n,normalize(vec3(.39,.8,.68)))),27.)*.59;
     c += gloss*rim*back*back*vec3(.032,.93,1.3);
     c += gloss*rim*pow(max(0.,sun),3.)*vec3(.92,.47,.12);
-    #ifdef COMBAT
+    #ifdef FITTING
         if (accent.r + accent.b > .0) c = mix(c,accent*dot(c, vec3(.63,.78,.22)),.86);
         c += flash;
     #endif

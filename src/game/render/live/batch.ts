@@ -29,6 +29,7 @@ export function createBatch() {
         return { texture, x, y: columns * h - y - h };
     });
     const models = new Map<BodyId, Model | null>();
+    const loading = new Map<BodyId, Promise<void>>();
     const steps = new WeakMap<Container, Step>();
     const weapon = new HeldWeapon();
     let next = 0,
@@ -37,17 +38,23 @@ export function createBatch() {
     function request(id: BodyId) {
         if (!models.has(id)) {
             models.set(id, null);
-            loadModel(id)
+            const load = loadModel(id)
                 .then(model => {
                     if (disposed) model.dispose();
                     else models.set(id, model);
                 })
                 .catch(error => console.error('Using illustrated fighter for ' + id, error));
+            loading.set(id, load);
         }
         return models.get(id);
     }
 
     return {
+        /** Settles when these models are loaded or have failed (a failed one stays illustrated). */
+        async preload(ids: BodyId[]) {
+            ids.forEach(request);
+            await Promise.all(ids.map(id => loading.get(id) ?? Promise.resolve()));
+        },
         begin() {
             next = 0;
         },
@@ -77,6 +84,7 @@ export function createBatch() {
             if (!disposed && next) atlas.source.update();
         },
         dispose() {
+            if (disposed) return;
             disposed = true;
             weapon.dispose();
             for (const model of models.values()) model?.dispose();

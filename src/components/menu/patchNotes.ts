@@ -34,10 +34,22 @@ const FLAME = shots('flame'), MENU = shots('menu'), FIGHTERS = shots('fighters')
 const BLAST = shots('blast');
 const LAST_STOP_058 = shots('last-stop-058'), STATION_058 = shots('station-058'), TUNNELS_058 = shots('tunnels-058'), HUNGER_058 = shots('hunger-058');
 // Before: the 0.5.0 fighters, already shipped as that release's "after" picture
+const FITTING_0510 = shots('fitting-0510'), PREVIEW_0510 = shots('preview-0510');
 const FIGHTERS_059 = { before: FIGHTERS.after, after: assetUrl('assets/patch/fighters-059-after.jpg') };
 
 export const PATCH_NOTES: Record<Language, PatchNote[]> = {
     en: [
+        { version: '0.5.10', date: 'Dec 27, 2026', groups: [
+            { title: 'Fighter setup', points: [
+                'Your fighter is now a live 3D model: drag to turn it, zoom in for a close-up',
+                'Body colors, patterns and all five jetpacks now show on the 3D fighters, in the setup and in matches',
+                'Helmets, visors, ears, tails and badges are saved but not drawn in 3D yet',
+            ], comparisons: [{ caption: 'Fighter setup', ...FITTING_0510 }] },
+            { title: 'Menu preview', points: [
+                'The gameplay previews show the new 3D fighters in every mode',
+                'Fixed: before the first setup, your fighter in the preview was painted blue from head to waist',
+            ], comparisons: [{ caption: 'Menu preview', ...PREVIEW_0510 }] },
+        ] },
         { version: '0.5.9', date: 'Dec 27, 2026', groups: [
             { title: 'Fighters', points: [
                 'All five fighters are now live 3D models in matches: new faces, outfits and painted lighting',
@@ -359,6 +371,17 @@ export const PATCH_NOTES: Record<Language, PatchNote[]> = {
         ] },
     ],
     ru: [
+        { version: '0.5.10', date: '27.12.2026', groups: [
+            { title: 'Настройка бойца', points: [
+                'Ваш боец теперь живая 3D-модель: её можно повернуть и рассмотреть крупным планом',
+                'Цвета тела, узоры и все пять джетпаков видны на 3D-бойцах и в настройке, и в матче',
+                'Шлемы, визоры, уши, хвосты и нашивки сохраняются, но в 3D пока не показаны',
+            ], comparisons: [{ caption: 'Настройка бойца', ...FITTING_0510 }] },
+            { title: 'Превью в меню', points: [
+                'В превью всех режимов теперь новые 3D-бойцы',
+                'Исправлено: до первой настройки ваш боец в превью был синим от головы до пояса',
+            ], comparisons: [{ caption: 'Превью в меню', ...PREVIEW_0510 }] },
+        ] },
         { version: '0.5.9', date: '27.12.2026', groups: [
             { title: 'Бойцы', points: [
                 'Все пять бойцов в матчах стали живыми 3D-моделями: новые лица, одежда и рисованный свет',

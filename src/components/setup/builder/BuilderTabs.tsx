@@ -1,6 +1,6 @@
 // Tabbed part picker of the setup screen: head, body and jetpack parts as tiles, then all colours.
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { FighterBuild, Slot } from '../../../game/build/buildParts';
 import { TranslationKeys } from '../../../i18n/locales';
 import { useTranslation } from '../../../i18n/useTranslation';
@@ -8,10 +8,14 @@ import { ColorRow } from '../ColorRow';
 import { BodyColor, BodyPart, presetsFor } from '../colorPresets';
 import { BadgeOptions } from './BadgeOptions';
 import { PartTiles } from './PartTiles';
+import type { Pictures } from '../fitting/stage';
 import { TABS, TabId } from './builderSlots';
 import { usePartThumbnails } from './usePartThumbnails';
 
 interface Props {
+    tab: TabId;
+    setTab: (tab: TabId) => void;
+    pictures: Pictures | null;
     build: FighterBuild;
     colors: Record<BodyColor, string>;
     /** The preset's own colours, which each row's reset button goes back to. */
@@ -31,9 +35,8 @@ const SlotTiles: React.FC<{ slot: Slot; build: FighterBuild; colors: Record<Body
         return <PartTiles slot={slot} value={build[slot]} level={level} thumbs={thumbs} onPick={onPick} />;
     };
 
-export const BuilderTabs: React.FC<Props> = ({ build, colors, originals, level, onBuild, onColor }) => {
+export const BuilderTabs: React.FC<Props> = ({ tab, setTab, pictures, build, colors, originals, level, onBuild, onColor }) => {
     const { t, language } = useTranslation();
-    const [tab, setTab] = useState<TabId>('head');
     const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
     const panelRef = useRef<HTMLDivElement>(null);
     const baseId = useId();
@@ -60,7 +63,7 @@ export const BuilderTabs: React.FC<Props> = ({ build, colors, originals, level, 
     );
     const visorRow = colorRow('visor', t('cs.visor'), build.visorColor, color => onBuild({ visorColor: color }));
     const patternRow = colorRow('pattern', t('cs.pattern'), build.patternColor, color => onBuild({ patternColor: color }));
-    const pick = (slot: Slot) => (id: string) => onBuild({ [slot]: id } as Partial<FighterBuild>);
+    const pick = (slot: Slot) => (id: string) => onBuild({ [slot]: id });
 
     return (
         <div className="ap-panel ap-builder flex flex-col gap-4 rounded bg-bay-panel p-3 sm:p-5 lg:min-h-0 lg:flex-1 short:gap-3 short:p-4 phone:min-h-0 phone:flex-1 phone:gap-2 phone:p-2">
@@ -81,9 +84,18 @@ export const BuilderTabs: React.FC<Props> = ({ build, colors, originals, level, 
             {/* No scroll anchoring: tile pictures arriving late must not push the panel off its first slot */}
             <div ref={panelRef} role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${tab}`}
                 className="flex flex-col gap-4 [overflow-anchor:none] lg:-m-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-1 lg:pr-2 short:gap-3 phone:-m-1 phone:min-h-0 phone:flex-1 phone:gap-2 phone:overflow-y-auto phone:p-1 phone:pr-2">
+                {tab === 'head' && colorRow('head', t('cs.head'), colors.head, color => onColor('head', color))}
+                {tab === 'head' && pictures && <p className="text-sm text-bay-dust">{t('cs.laterHead')}</p>}
                 {current.slots.map(slot => (
-                    <SlotTiles key={slot} slot={slot} build={build} colors={colors} level={level} onPick={pick(slot)} />
+                    <React.Fragment key={slot}>
+                        {slot === 'tail' && pictures && <p className="text-sm text-bay-dust">{t('cs.laterBody')}</p>}
+                        {pictures && ['jetpack','flame','pattern'].includes(slot)
+                            ? <PartTiles slot={slot} value={build[slot]} level={level} thumbs={pictures[slot]} onPick={pick(slot)} />
+                            : <SlotTiles slot={slot} build={build} colors={colors} level={level} onPick={pick(slot)} />}
+                        {slot === 'pattern' && patternRow}
+                    </React.Fragment>
                 ))}
+                {tab === 'jetpack' && colorRow('jetpack',t('cs.jetpack'),colors.jetpack,color => onColor('jetpack', color))}
                 {tab === 'head' && <div className="-mb-2.5 -mt-1">{visorRow}</div>}
                 {tab === 'body' && <BadgeOptions build={build} onBuild={onBuild} />}
                 {tab === 'colours' && (

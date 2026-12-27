@@ -5,8 +5,17 @@ import type { FighterFrame } from '../fighter/fighterView';
 import type { Team } from '../../../types';
 import { showCombatSprite, hideCombatSprite } from './sprite';
 
-type Batch = ReturnType<typeof createBatch>;
-const layers = new WeakMap<Container, Batch | null>();
+export type CombatBatch = ReturnType<typeof createBatch>;
+const layers = new WeakMap<Container, CombatBatch | null>();
+// Layers drawn with someone else's batch (menu previews). Their camera is pre-scaled, so the match's culling does not apply.
+const borrowed = new WeakSet<Container>();
+
+/** Starts a frame on a batch the caller owns and frees; the caller also calls its finish(). */
+export function beginSharedCombatFrame(layer: Container, batch: CombatBatch) {
+    borrowed.add(layer);
+    layers.set(layer, batch);
+    batch.begin();
+}
 
 export function beginCombatFrame(layer: Container) {
     if (!layer || typeof WebGL2RenderingContext === 'undefined') return;
@@ -31,7 +40,7 @@ export function drawCombatant(c: Container, f: FighterFrame, now: number, team: 
     if (!c.parent) return false;
     const batch = layers.get(c.parent);
     const id = f.look.build.body;
-    if (batch && offscreen) {
+    if (batch && offscreen && !borrowed.has(c.parent)) {
         hideCombatSprite(c);
         return true;
     }
