@@ -1,5 +1,29 @@
 # Void Strike: Zero-G - Changelog
 
+## Version 0.5.10 (2026-12-27)
+
+The 3D fighters reach the fighter setup and the menu previews, and most of the builder shows on them. Physics, saves and network messages are unchanged.
+
+### 🧍 Fighter setup
+- Interactive 3D model instead of the illustrated portrait: drag, touch or arrow keys turn it up to 18 degrees, with a close-up and a reset button
+- Head, torso, arm, leg and jetpack colors, all patterns and the five jetpacks are drawn on the 3D fighters, in the setup and in matches
+- Pattern, jetpack and flame tiles are rendered from the same model
+- Spec: `docs/plans/2026-12-27-3d-fitting-spec.md`
+
+![Fighter setup](docs/media/fighter-fitting.webp)
+
+### 🎬 Menu previews
+- All six live mode previews draw the 3D fighters. They share one WebGL context and one set of models, freed 3 s after the last preview closes (`previewFighters.ts`)
+- With data saver on, or a connection the browser reports as 3G or slower, the previews stay illustrated and download no models
+- Fixed: a player who had never opened the setup saw their preview fighter in the old default blue; the preview now converts saved colors as the setup does
+
+![Menu preview](docs/media/preview-fighters.webp)
+
+### ⚠️ Known limits
+- Helmets, visors, ears, tails and badges are saved but not drawn in 3D yet; the setup screen says so
+- On faster connections the menu now also downloads three.js and the preview models (about 2 MB per body). Matches reuse them from the browser cache
+- Spectator tiles and ragdolls still use the illustrated fighters
+
 ## Version 0.5.9 (2026-12-27)
 
 Live 3D fighters in matches. Physics, hit zones, aim, weapons, saved builds and network messages are unchanged.
