@@ -1,0 +1,54 @@
+.fitting-panel { isolation:isolate; --edge:18px; --deck:38px; }
+.fitting-light {
+    position:absolute; inset:6px; border-radius:6px;
+    background:radial-gradient(ellipse at 48% 48%, #48686c99 1%, #16232955 55%, #0c0a08a6);
+}
+.fitting-deck {
+    position:absolute; inset:auto 8px 8px; height:var(--deck);
+    border-top:2px solid #c28d51;
+    background:linear-gradient(#564330,#2c2823 20%,#191818 65%);
+}
+.fitting-deck:before {
+    content:''; position:absolute;left:15%;right:15%;height:28px;top:-16px;
+    background:radial-gradient(ellipse,#000e,transparent 65%);
+}
+.fitting-deck div { height:9px; position:absolute;inset:auto 0 0; }
+.fitting-view {
+    position:absolute; inset:7px 7px calc(var(--deck) - 3px);
+    touch-action:pan-y; cursor:grab; outline-offset:-4px;
+}
+.fitting-view:active { cursor:grabbing; }
+.fitting-count,.fitting-hint,.fitting-load {
+    position:absolute;pointer-events:none;color:#f5e1c4;
+    font-size:14px;text-shadow:0 1px 3px black;
+}
+.fitting-count { top:var(--edge);left:var(--edge); }
+.fitting-hint { bottom:calc(var(--deck) + 22px);left:var(--edge); }
+.fitting-load { inset:48% 0 auto; text-align:center; }
+.fitting-tools { position:absolute; top:var(--edge);right:var(--edge);display:grid;gap:6px; }
+.fitting-tools button { color:#ffe6bb;width:41px;height:41px;display:grid;place-items:center; }
+.fitting-tools svg { width:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+.fitting-view:focus-visible,.fitting-tools button:focus-visible { outline:2px solid #ffc32b; }
+@media (max-width:760px),(max-height:520px) {
+    .fitting-panel { --edge:10px; --deck:19px; }
+    .fitting-view { bottom:calc(var(--deck) + 2px); }
+    .fitting-hint {display:none;}
+    .fitting-count {font-size:11px;}
+    .fitting-tools button {width:32px;height:32px;}
+    .fitting-tools svg {width:17px;}
+    .fitting-deck div {height:5px;}
+}
+
+/* Keep the model visible as the single-column editor scrolls underneath it. */
+@media (max-width:1023px) and (min-height:501px) {
+    .atompunk-ui .ap-fitting-layout { display:flex; flex-direction:column; gap:12px; }
+    .ap-fitting-layout .ap-fitting-column { display:contents; }
+    .ap-fitting-layout .ap-fitting-column .ap-character-preview {
+        position:sticky; top:0; z-index:4;
+        height:clamp(170px,30vh,310px);
+        box-shadow:0 6px 12px #100b08b0;
+    }
+    .ap-fitting-layout .ap-part, .ap-fitting-layout [role=tab], .ap-fitting-layout [role=radio] {
+        scroll-margin-top:clamp(182px,32vh,325px);
+    }
+}

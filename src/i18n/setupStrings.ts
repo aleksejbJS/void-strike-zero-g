@@ -27,6 +27,12 @@ export interface SetupKeys extends Record<`cs.base.${BodyId}`, string> {
     'cs.startOffline': string;
     'cs.startHost': string;
     'cs.startJoin': string;
+    'cs.rotate': string;
+    'cs.zoom': string;
+    'cs.resetView': string;
+    'cs.loading3d': string;
+    'cs.laterHead': string;
+    'cs.laterBody': string;
     'cs.preview': string;
     'cs.style.human': string;
     'cs.style.robot': string;
@@ -60,6 +66,12 @@ export const setupStrings: Record<Language, SetupKeys> = {
         'cs.startHost': 'Create game',
         'cs.startJoin': 'Join game',
         'cs.preview': 'Your character',
+        'cs.rotate': 'Drag to adjust view',
+        'cs.zoom': 'Close-up',
+        'cs.resetView': 'Reset view',
+        'cs.loading3d': 'Loading fighter…',
+        'cs.laterHead': 'Helmets, visors and ears are saved for the 2D view only.',
+        'cs.laterBody': 'Tails and badges are saved for the 2D view only.',
         'cs.base.human': 'Human',
         'cs.base.human-female': 'Female human',
         'cs.base.robot': 'Robot',
@@ -95,6 +107,12 @@ export const setupStrings: Record<Language, SetupKeys> = {
         'cs.startHost': 'Создать игру',
         'cs.startJoin': 'Войти в игру',
         'cs.preview': 'Ваш персонаж',
+        'cs.rotate': 'Потяните для смены ракурса',
+        'cs.zoom': 'Крупный план',
+        'cs.resetView': 'Исходный ракурс',
+        'cs.loading3d': 'Загрузка бойца…',
+        'cs.laterHead': 'Шлемы, визоры и уши пока видны только в 2D. Выбор сохраняется.',
+        'cs.laterBody': 'Хвосты и нашивки пока видны только в 2D. Выбор сохраняется.',
         'cs.base.human': 'Человек',
         'cs.base.human-female': 'Девушка',
         'cs.base.robot': 'Робот',

@@ -41,6 +41,7 @@ builds without a body ID, on unsupported devices and when the batch is full.
 
 The current weapon art is a plane between the gloves. During a stance change
 the visible weapon follows the chest for up to 193 ms while collision and shot
-origins switch immediately. The match uses the authored gear, team tint and
-chosen flame color. Full cosmetic replacement, previews, spectator tiles and
-post-death ragdolls still use their previous systems.
+origins switch immediately. The match and [3D fitting room](../fitting/README.md) share
+tints, markings and sliding pack mounts. Team tint, weapon selection and hit
+effects stay in the match. Other accessories, spectator tiles and post-death
+ragdolls still use their previous systems.

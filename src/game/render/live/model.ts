@@ -1,6 +1,5 @@
 import {
     AnimationMixer,
-    Color,
     MeshStandardMaterial,
     ShaderMaterial,
     SkinnedMesh,
@@ -8,10 +7,11 @@ import {
     Float32BufferAttribute,
     LoopOnce,
     Texture,
-    Vector3,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { vertexShader, fragmentShader } from '../../../../art/human-live/light.js';
+import { createFinish } from './finish';
+import { fitEquipment } from './equipment';
+import type { FighterLook } from '../fighter/fighterLook';
 import { assetUrl } from '../../../assetUrl';
 import { Team } from '../../../types';
 import type { BodyId } from '../../build/bodyTypes';
@@ -24,28 +24,6 @@ export const combatAsset = (id: BodyId) =>
     assetUrl('assets/combat/' + (id === 'human-female' ? 'female' : id) + '.glb');
 // Distance from the sliding valve pivot to the bell rims, in Blender units.
 const exhaust: Record<BodyId, number> = { human: 1.18, 'human-female': 1.055, cat: 1.15, toxic: 1.335, robot: 1.15 };
-
-function ink(base: MeshStandardMaterial, accent: Color, flash: Vector3, wounded: { value: boolean }) {
-    return new ShaderMaterial({
-        vertexColors: true,
-        vertexShader,
-        fragmentShader,
-        defines: { COMBAT: 1 },
-        uniforms: {
-            pigment: { value: base.color },
-            glow: { value: base.emissive.clone().multiplyScalar(base.emissiveIntensity) },
-            metal: { value: base.metalness },
-            hair: { value: +(base.name === 'mane') },
-            gloss: { value: /black|lip|umber|iris|gaze/.test(base.name) ? 0.08 : 1 },
-            paintMap: { value: base.map },
-            painted: { value: !!base.map },
-            edge: { value: 0 },
-            accent: { value: accent },
-            flash: { value: flash },
-            wounded,
-        },
-    });
-}
 
 // Mask the back leg by skin weights, including the boot, cuff and kneepad.
 function markLeg(mesh: SkinnedMesh) {
@@ -65,10 +43,8 @@ export async function loadModel(id: BodyId) {
     const rig = collectBones(scene);
     const mixer = new AnimationMixer(scene);
     const action = mixer.clipAction(animations[0]).setLoop(LoopOnce, 1).play();
-    const flash = new Vector3(),
-        accent = new Color(),
-        plain = new Color(0),
-        wounded = { value: false };
+    const finish = createFinish(id);
+    const stock: SkinnedMesh[] = [];
     const meshes: SkinnedMesh[] = [];
     const textures = new Set<Texture>();
     scene.traverse((child: Object3D) => {
@@ -76,42 +52,60 @@ export async function loadModel(id: BodyId) {
         const node = child as SkinnedMesh;
         const base = node.material as MeshStandardMaterial;
         if (base.map) textures.add(base.map);
-        const slot = node.parent?.name ?? '';
+        const slot = (node.parent?.name ?? '') + ' ' + node.name;
         markLeg(node);
-        node.material = ink(base, /Jetpack|Pauldron|Kit/.test(slot) ? accent : plain, flash, wounded);
+        if (slot.includes('Jetpack')) stock.push(node);
+        if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+        const bounds = node.geometry.boundingBox;
+        node.material = finish.material(base, slot, bounds ? bounds.max.z - bounds.min.z : 0);
         node.frustumCulled = false;
         meshes.push(node);
     });
     if (!meshes.length) throw Error('Empty combat model ' + id);
+    const body = meshes.filter(mesh => !stock.includes(mesh));
+    const equipment = await fitEquipment(rig, meshes[0].skeleton, finish, exhaust[id] / 1.18);
+    function wear(look: FighterLook, team: Team, preview: boolean, hit = 0, injured = false) {
+        finish.update(look, team, hit, injured);
+        const base = equipment.show(look.build.jetpack, preview);
+        stock.forEach(mesh => {
+            mesh.visible = base;
+        });
+    }
     // Sequential draws share the mesh buffers. Restore local transforms even when two
     // fighters sample exactly the same time and the mixer skips constant tracks.
     const saved = Object.values(rig).map(b => ({ b, p: b.position.clone(), q: b.quaternion.clone() }));
+    function sample(frame: number) {
+        for (const { b, p, q } of saved) {
+            b.position.copy(p);
+            b.quaternion.copy(q);
+        }
+        action.paused = false;
+        mixer.setTime((frame - 1) / 30);
+        for (const { b, p, q } of saved) {
+            p.copy(b.position);
+            q.copy(b.quaternion);
+        }
+        scene.updateMatrixWorld(true);
+    }
     return {
         scene,
+        mount: equipment.mount,
+        preview(look: FighterLook, t: number, packOnly = false) {
+            sample(7 + 5 * Math.sin(t * 1.6));
+            wear(look, Team.NONE, !packOnly);
+            for (const mesh of body) mesh.visible = !packOnly;
+        },
         pose(f: FighterFrame, frame: number, team: Team) {
-            for (const { b, p, q } of saved) {
-                b.position.copy(p);
-                b.quaternion.copy(q);
-            }
-            action.paused = false;
-            mixer.setTime((frame - 1) / 30);
-            for (const { b, p, q } of saved) {
-                p.copy(b.position);
-                q.copy(b.quaternion);
-            }
-            scene.updateMatrixWorld(true);
+            sample(frame);
             const basis = stanceAt(frame);
             stride(rig, f, frame);
             aim(rig, f, basis);
-            flash.setScalar((f.hitFlash ?? 0) * 0.16);
-            wounded.value = !!f.oneLeg;
-            if (team === Team.BLUE) accent.setRGB(0.05, 0.4, 1.8);
-            else if (team === Team.RED) accent.setRGB(1.7, 0.08, 0.05);
-            else accent.setRGB(0, 0, 0);
+            wear(f.look, team, false, f.hitFlash, f.oneLeg);
             const nozzle = point(rig.Pack).addScaledVector(axis(rig.Pack), exhaust[id]);
             return { ...basis, nozzle: { x: basis.origin + nozzle.x * basis.scale, y: -nozzle.y * basis.scale } };
         },
         dispose() {
+            equipment.dispose();
             mixer.stopAllAction();
             mixer.uncacheRoot(scene);
             for (const mesh of meshes) {

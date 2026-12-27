@@ -12,6 +12,8 @@ import { useUIStore } from '../../store/uiStore';
 import { useTranslation } from '../../i18n/useTranslation';
 import { MODE_INFO } from '../menu/modeInfo';
 import { CharacterPreview } from './CharacterPreview';
+import type { TabId } from './builder/builderSlots';
+import type { Pictures } from './fitting/stage';
 import { BuilderTabs } from './builder/BuilderTabs';
 import { XpBar } from './builder/XpBar';
 import { useFighterDraft } from './builder/useFighterDraft';
@@ -35,6 +37,8 @@ const SetupScreen: React.FC<Props & { carry: StartCarry }> = ({ onContinue, onBa
     const { state, actions } = useUIStore();
     const { t, language } = useTranslation();
     const [name, setName] = useState(state.playerName);
+    const [tab, setTab] = useState<TabId>('head');
+    const [pictures, setPictures] = useState<Pictures | null>(null);
     const [xp] = useState(loadXp);
     const draft = useFighterDraft(state.selectedSkin, {
         torso: state.torsoColor || state.playerColor,
@@ -76,10 +80,10 @@ const SetupScreen: React.FC<Props & { carry: StartCarry }> = ({ onContinue, onBa
                     {next}
                 </MenuScreenHeader>
 
-                <main className="grid flex-grow grid-cols-1 gap-8 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_560px] lg:grid-rows-[minmax(0,1fr)] lg:items-start phone:min-h-0 phone:grid-cols-[minmax(0,230px)_minmax(0,1fr)] phone:grid-rows-[minmax(0,1fr)] phone:items-stretch phone:gap-3">
+                <main className="ap-fitting-layout grid flex-grow grid-cols-1 gap-8 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_560px] lg:grid-rows-[minmax(0,1fr)] lg:items-start phone:min-h-0 phone:grid-cols-[minmax(0,230px)_minmax(0,1fr)] phone:grid-rows-[minmax(0,1fr)] phone:items-stretch phone:gap-3">
                     {/* Fixed-height preview that stays in view while the part tabs change height */}
-                    <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 phone:static phone:min-h-0 phone:gap-1.5">
-                        <CharacterPreview look={{ build, ...colors }} label={t('cs.preview')} badge={t('cs.skinCount', draft.presetIndex + 1, BODY_PRESETS.length)} />
+                    <div className="ap-fitting-column flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 phone:static phone:min-h-0 phone:gap-1.5">
+                        <CharacterPreview tab={tab} onPictures={setPictures} look={{ build, ...colors }} label={t('cs.preview')} badge={t('cs.skinCount', draft.presetIndex + 1, BODY_PRESETS.length)} />
                         <div className="flex items-center gap-4 phone:gap-2">
                             <button type="button" onClick={() => draft.stepPreset(-1)} aria-label={t('cs.prevSkin')} className={arrowClass}><Chevron dir="l" /></button>
                             <div className="flex min-w-0 flex-grow flex-col items-center gap-0.5 text-center">
@@ -98,7 +102,7 @@ const SetupScreen: React.FC<Props & { carry: StartCarry }> = ({ onContinue, onBa
                         <NameField name={name} onName={setName} busy={gate.checking} nameProblem={gate.nameProblem} takenName={gate.takenName}
                             onOpenModal={gate.openModal} onOpenProfile={onOpenProfile} />
 
-                        <BuilderTabs build={build} colors={colors} originals={draft.originals} level={levelForXp(xp)} onBuild={draft.patchBuild} onColor={draft.setColor} />
+                        <BuilderTabs tab={tab} setTab={setTab} pictures={pictures} build={build} colors={colors} originals={draft.originals} level={levelForXp(xp)} onBuild={draft.patchBuild} onColor={draft.setColor} />
 
                         <div className="mt-auto flex shrink-0 gap-3">
                             <button type="button" onClick={onBack} className={`ap-button h-[72px] rounded border-2 border-bay-edge px-7 text-[17px] font-semibold hover:bg-bay-steel short:h-[60px] phone:hidden ${focusRing}`}>{t('cs.back')}</button>
