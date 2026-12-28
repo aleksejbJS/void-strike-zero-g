@@ -38,7 +38,7 @@ export function createBatch() {
     function request(id: BodyId) {
         if (!models.has(id)) {
             models.set(id, null);
-            const load = loadModel(id)
+            const load = loadModel(id, 'combat')
                 .then(model => {
                     if (disposed) model.dispose();
                     else models.set(id, model);

@@ -52,3 +52,9 @@
         scroll-margin-top:clamp(182px,32vh,325px);
     }
 }
+
+/* Leave the bottom corners clear for the two rivets, including long labels. */
+.atompunk-ui .ap-fitting-layout .ap-part { padding-bottom: 17px; }
+@media (max-height:500px) {
+    .atompunk-ui .ap-fitting-layout .ap-part { padding-bottom: 13px; }
+}

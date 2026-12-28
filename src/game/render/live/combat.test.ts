@@ -28,6 +28,10 @@ describe('live combat exports', () => {
         expect(names).toEqual(expect.arrayContaining(['Head', 'PalmR', 'PalmL', 'ThighL', 'FootR']));
         expect(json.animations[0].channels.length).toBeGreaterThan(10);
         expect(json.meshes.some((mesh: { name: string }) => mesh.name.endsWith('Carbine'))).toBe(false);
+        if (id === 'robot') {
+            const parts = json.nodes.map(node => node.name);
+            expect(parts).toEqual(expect.arrayContaining(['StockOptics', 'StockJaw', 'Antenna']));
+        }
     });
 
     it('can reverse a drop before the fighter reaches the floor', () => {

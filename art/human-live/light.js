@@ -79,11 +79,20 @@ void main(){
     c += hair*vec3(.94,.49,.136)*pow(max(0.,dot(n,normalize(vec3(.39,.8,.68)))),27.)*.59;
     c += gloss*rim*back*back*vec3(.032,.93,1.3);
     c += gloss*rim*pow(max(0.,sun),3.)*vec3(.92,.47,.12);
+    #ifdef HEAD_FINISH
+        c = finishedGear(c, n, metal, tint, finishRoughness);
+    #endif
     #ifdef FITTING
         if (accent.r + accent.b > .0) c = mix(c,accent*dot(c, vec3(.63,.78,.22)),.86);
+        #ifdef OPTICS
+            c = coatedLens(n) + .09*c;
+        #endif
         c += flash;
     #endif
     gl_FragColor = vec4(edge>0. ? vec3(.009,.005,.009) : c+glow,1.);
+    #ifdef SHIELD
+        gl_FragColor.a = .24 + rim*.43 + .25*highlight;
+    #endif
     #include <colorspace_fragment>
 }`;
 

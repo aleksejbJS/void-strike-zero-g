@@ -2,12 +2,15 @@
 // with a lock and the level that opens them, and cannot be picked.
 
 import React, { useId } from 'react';
+import type { BodyId } from '../../../game/build/bodyTypes';
+import { headgearName } from '../../../i18n/headgearNames';
 import { SLOTS, Slot } from '../../../game/build/buildParts';
 import { isUnlocked, unlockLevel } from '../../../game/build/unlocks';
 import { TranslationKeys } from '../../../i18n/locales';
 import { useTranslation } from '../../../i18n/useTranslation';
 
 interface Props {
+    body?: BodyId;
     slot: Slot;
     value: string;
     level: number;
@@ -31,13 +34,13 @@ const tileClass = (picked: boolean, locked: boolean) => [
     focusRing,
 ].join(' ');
 
-export const PartTiles: React.FC<Props> = ({ slot, value, level, thumbs, onPick }) => {
-    const { t } = useTranslation();
+export const PartTiles: React.FC<Props> = ({ body, slot, value, level, thumbs, onPick }) => {
+    const { t, language } = useTranslation();
     const headingId = useId();
     return (
         <section role="group" aria-labelledby={headingId} className="flex flex-col gap-2">
             <h3 id={headingId} className="m-0 text-xs font-semibold uppercase tracking-[0.08em] text-bay-dust">
-                {t(`cs.slot.${slot}` as keyof TranslationKeys)}
+                {headgearName(body, language, slot) ?? t(`cs.slot.${slot}` as keyof TranslationKeys)}
             </h3>
             <div className={`grid grid-cols-3 gap-2 ${slot === 'visor' || slot === 'pattern' ? 'sm:grid-cols-6 phone:grid-cols-3' : 'sm:grid-cols-5'}`}>
                 {SLOTS[slot].map(id => {
@@ -48,7 +51,7 @@ export const PartTiles: React.FC<Props> = ({ slot, value, level, thumbs, onPick 
                         <button key={id} type="button" aria-pressed={picked} disabled={locked} onClick={() => onPick(id)}
                             title={locked ? t('cs.lockedHint', opensAt) : undefined} className={tileClass(picked, locked)}>
                             {thumbs?.[id] && <img src={thumbs[id]} alt="" draggable={false} className="aspect-square w-full max-w-16 object-contain short:max-w-12 phone:max-w-9" />}
-                            <span className="max-w-full break-words [hyphens:auto]">{t(`cs.part.${slot}.${id}` as keyof TranslationKeys)}</span>
+                            <span className="max-w-full break-words [hyphens:auto]">{headgearName(body, language, slot, id) ?? t(`cs.part.${slot}.${id}` as keyof TranslationKeys)}</span>
                             {locked && (
                                 <span className="flex items-center gap-1 text-[11px] font-semibold text-bay-dust">
                                     <LockIcon />{t('cs.lockedAt', opensAt)}

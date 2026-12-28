@@ -34,6 +34,7 @@ export async function fittingStage(host: HTMLElement, id: BodyId, first: Charact
     host.appendChild(canvas);
     const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const focusHead = new Vector3();
     let look = first,
         tab = firstTab,
         angle = home,
@@ -58,7 +59,17 @@ export async function fittingStage(host: HTMLElement, id: BodyId, first: Charact
         model.preview(lookFromSetup(look, look.build), t);
         plumes.update(look.build, t, tab === 'jetpack');
         renderer.setViewport(0, 0, canvas.width, canvas.height);
-        frame(angle, zoom ? 3.2 : 2.37, zoom ? 3.18 : Math.max(5.04, 4.35 / ratio), ratio, zoom ? 0.17 : 0.06);
+        // Keep tall crests and the stock aerial inside the frame.
+        const margin = id === 'toxic' ? 0.28 : id === 'robot' ? 0.12 : 0;
+        if (zoom && tab === 'head') {
+            const head = model.head.getWorldPosition(focusHead);
+            const x = head.x + (id === 'human-female' ? -0.21 : id === 'cat' ? -0.1 : 0.05);
+            const height = id === 'robot' ? 1.94 : id === 'toxic' ? 2.36 : 2.16;
+            frame(angle, head.y + (id.startsWith('human') ? 0.39 : 0.49), Math.max(height, 2.62 / ratio), ratio, x);
+        } else {
+            const height = zoom ? 3.18 : Math.max(5.04 + margin, 4.35 / ratio);
+            frame(angle, zoom ? 3.2 + margin : 2.37 + margin / 2, height, ratio, zoom ? 0.17 : 0.06);
+        }
     }
     function animate(time: number) {
         if (time - current > 32) {
@@ -104,16 +115,32 @@ export async function fittingStage(host: HTMLElement, id: BodyId, first: Charact
             tile.width = tile.height = side;
             const ctx = tile.getContext('2d');
             if (!ctx) throw Error('Missing tile canvas context');
-            const slots: Slot[] = tab === 'jetpack' ? ['jetpack', 'flame'] : tab === 'body' ? ['pattern'] : [];
+            const slots: Slot[] =
+                tab === 'jetpack'
+                    ? ['jetpack', 'flame']
+                    : tab === 'body'
+                      ? ['pattern']
+                      : tab === 'head'
+                        ? ['helmet', 'visor']
+                        : [];
             renderer.setViewport(0, 0, side, side);
             try {
                 for (const slot of slots) {
                     const pictures: Record<string, string> = {};
                     for (const choice of SLOTS[slot]) {
                         const build = { ...look.build, [slot]: choice };
-                        model.preview(lookFromSetup(look, build), 0, slot !== 'pattern');
+                        model.preview(lookFromSetup(look, build), 0, slot === 'jetpack' || slot === 'flame');
                         plumes.update(build, 0, slot === 'flame');
-                        if (slot === 'pattern') {
+                        if (slot === 'helmet' || slot === 'visor') {
+                            const head = model.head.getWorldPosition(new Vector3());
+                            frame(
+                                maxYaw,
+                                head.y + (id.startsWith('human') ? 0.41 : 0.54),
+                                id === 'robot' ? 1.65 : id.startsWith('human') ? 1.8 : 2.14,
+                                1,
+                                head.x + 0.05
+                            );
+                        } else if (slot === 'pattern') {
                             frame(maxYaw, 2.8, 2.08, 1, 0.1);
                         } else {
                             // Only the equipment is visible. Centre the tile on this rig's sliding mount.

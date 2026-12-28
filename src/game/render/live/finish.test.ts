@@ -25,6 +25,23 @@ describe('3D fitting', () => {
         expect(paintZone('Jetpack', 'iron', 1)).toBe('plain');
         expect(paintZone('Body', 'flight', 1)).toBe('torso');
         expect(paintZone('Body', 'flight', 3)).toBe('arm');
+        expect(paintZone('helmet_round', 'scarlet', 0)).toBe('head');
+        expect(paintZone('helmet_round', 'quill', 0)).toBe('head');
+        expect(paintZone('helmet_dome', 'turquoise', 0)).toBe('plain');
+        expect(paintZone('helmet_dome', 'thread', 0)).toBe('plain');
+    });
+
+    it('uses the Blender roughness only on fitted accessories', () => {
+        const finish = createFinish('cat');
+        const glass = new MeshStandardMaterial({ name: 'turquoise', roughness: 0.16 });
+        const lens = finish.material(glass, 'helmet_dome', 0, false);
+        const stock = finish.material(glass, 'Portrait');
+        expect(lens.defines.HEAD_FINISH).toBe(1);
+        expect(lens.uniforms.finishRoughness.value).toBeCloseTo(0.16);
+        expect(stock.defines.HEAD_FINISH).toBeUndefined();
+        stock.dispose();
+        lens.dispose();
+        glass.dispose();
     });
 
     for (const preset of BODY_PRESETS) {
