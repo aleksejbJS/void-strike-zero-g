@@ -9,10 +9,10 @@ def lamp(y):
     for key,x,r,l in [('trim',.46,.221,.067),('gunmetal',.513,.212,.089),
                       ('brass',.555,.203,.026),('trim',.572,.186,.032),
                       ('gold',.589,.164,.022)]:
-        trim(FACE,HEAD,key,(x,y,z),0,r,l)
+        trim('StockOptics',HEAD,key,(x,y,z),0,r,l)
     profile = [(.592,.148),(.601,.148),(.616,.139),(.631,.116),
                (.641,.082),(.647,.046),(.649,.019)]
-    glass = loft(FACE,HEAD,'optic',[(x,y,z,r,r) for x,r in profile],36,axis=0)
+    glass = loft('StockOptics',HEAD,'optic',[(x,y,z,r,r) for x,r in profile],36,axis=0)
     project_paint(glass,0)
 
 
@@ -32,10 +32,10 @@ def optics():
                           ('trim',.579,.144,.016),('gunmetal',.591,.11,.027),
                           ('iron',.606,.079,.011),('gunmetal',.611,.046,.013)]:
             trim(FACE,HEAD,key,(-.041,d*s,4.058),1,r,l)
-    box(FACE,HEAD,'brass',(.439,0,3.797),(.014,.467,.098),.007)
-    box(FACE,HEAD,'trim',(.448,0,3.797),(.014,.449,.076),.007)
+    box('StockJaw',HEAD,'brass',(.439,0,3.797),(.014,.467,.098),.007)
+    box('StockJaw',HEAD,'trim',(.448,0,3.797),(.014,.449,.076),.007)
     for j in (-1,0,1):
-        box(FACE,HEAD,'bearing',(.457,j*.119,3.799),(.012,.021,.054),.004)
+        box('StockJaw',HEAD,'bearing',(.457,j*.119,3.799),(.012,.021,.054),.004)
     for key,z,r,h in [('trim',4.472,.105,.044),('brass',4.499,.082,.026),
                       ('gunmetal',4.528,.06,.042)]:
         trim('Antenna',HEAD,key,(-.131,0,z),2,r,h)

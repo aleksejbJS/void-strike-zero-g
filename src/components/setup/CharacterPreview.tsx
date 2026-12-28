@@ -61,7 +61,7 @@ export const CharacterPreview: React.FC<Props> = ({ look, label, badge, tab, onP
     useEffect(() => {
         if (!stage) return;
         stage.update(latest.current.look, tab);
-        if (tab !== 'jetpack' && tab !== 'body') return;
+        if (tab === 'colours') return;
         const timer = setTimeout(() => {
             try {
                 onPictures(stage.pictures());

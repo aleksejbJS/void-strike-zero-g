@@ -17,6 +17,8 @@ export interface SetupKeys extends Record<`cs.base.${BodyId}`, string> {
     'cs.nameHint': string;
     'cs.torso': string;
     'cs.head': string;
+    'cs.eyeGlow': string;
+    'cs.factory': string;
     'cs.arms': string;
     'cs.legs': string;
     'cs.jetpack': string;
@@ -55,6 +57,8 @@ export const setupStrings: Record<Language, SetupKeys> = {
         'cs.nameHint': '{0} of {1} characters. Other players see it above your head.',
         'cs.torso': 'Torso',
         'cs.head': 'Head',
+        'cs.eyeGlow': 'Eye glow',
+        'cs.factory': 'Factory colour',
         'cs.arms': 'Arms',
         'cs.legs': 'Legs',
         'cs.jetpack': 'Jetpack',
@@ -70,7 +74,7 @@ export const setupStrings: Record<Language, SetupKeys> = {
         'cs.zoom': 'Close-up',
         'cs.resetView': 'Reset view',
         'cs.loading3d': 'Loading fighter…',
-        'cs.laterHead': 'Helmets, visors and ears are saved for the 2D view only.',
+        'cs.laterHead': 'Extra ears are saved for the 2D view only.',
         'cs.laterBody': 'Tails and badges are saved for the 2D view only.',
         'cs.base.human': 'Human',
         'cs.base.human-female': 'Female human',
@@ -96,6 +100,8 @@ export const setupStrings: Record<Language, SetupKeys> = {
         'cs.nameHint': '{0} из {1} символов. Другие игроки видят его над головой.',
         'cs.torso': 'Торс',
         'cs.head': 'Голова',
+        'cs.eyeGlow': 'Свечение глаз',
+        'cs.factory': 'Заводской цвет',
         'cs.arms': 'Руки',
         'cs.legs': 'Ноги',
         'cs.jetpack': 'Джетпак',
@@ -111,7 +117,7 @@ export const setupStrings: Record<Language, SetupKeys> = {
         'cs.zoom': 'Крупный план',
         'cs.resetView': 'Исходный ракурс',
         'cs.loading3d': 'Загрузка бойца…',
-        'cs.laterHead': 'Шлемы, визоры и уши пока видны только в 2D. Выбор сохраняется.',
+        'cs.laterHead': 'Дополнительные уши пока видны только в 2D. Выбор сохраняется.',
         'cs.laterBody': 'Хвосты и нашивки пока видны только в 2D. Выбор сохраняется.',
         'cs.base.human': 'Человек',
         'cs.base.human-female': 'Девушка',

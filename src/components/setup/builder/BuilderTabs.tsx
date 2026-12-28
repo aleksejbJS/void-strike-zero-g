@@ -2,6 +2,7 @@
 
 import React, { useEffect, useId, useRef } from 'react';
 import { FighterBuild, Slot } from '../../../game/build/buildParts';
+import { lampColors } from '../../../game/build/robotEyes';
 import { TranslationKeys } from '../../../i18n/locales';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { ColorRow } from '../ColorRow';
@@ -61,7 +62,15 @@ export const BuilderTabs: React.FC<Props> = ({ tab, setTab, pictures, build, col
         <ColorRow key={part} label={label} groupLabel={t('cs.colorOf', label)} customLabel={t('cs.custom')}
             presets={presetsFor(part, language)} value={value} original={originals[part]} resetLabel={t('cs.resetColor', label)} onChange={onChange} />
     );
-    const visorRow = colorRow('visor', t('cs.visor'), build.visorColor, color => onBuild({ visorColor: color }));
+    const lamp = lampColors[build.visor];
+    const glow = t('cs.eyeGlow');
+    const visorRow = pictures && build.body === 'robot'
+        ? build.visor !== 'none' && <ColorRow label={glow} groupLabel={t('cs.colorOf', glow)} customLabel={t('cs.custom')}
+            presets={[{ color: lamp, name: t('cs.factory') }, ...presetsFor('visor', language).slice(1)]}
+            value={build.visorColor.toLowerCase() === originals.visor ? lamp : build.visorColor}
+            original={lamp} resetLabel={t('cs.resetColor', glow)}
+            onChange={color => onBuild({ visorColor: color === lamp ? originals.visor : color })} />
+        : colorRow('visor', t('cs.visor'), build.visorColor, color => onBuild({ visorColor: color }));
     const patternRow = colorRow('pattern', t('cs.pattern'), build.patternColor, color => onBuild({ patternColor: color }));
     const pick = (slot: Slot) => (id: string) => onBuild({ [slot]: id });
 
@@ -85,18 +94,18 @@ export const BuilderTabs: React.FC<Props> = ({ tab, setTab, pictures, build, col
             <div ref={panelRef} role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${tab}`}
                 className="flex flex-col gap-4 [overflow-anchor:none] lg:-m-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-1 lg:pr-2 short:gap-3 phone:-m-1 phone:min-h-0 phone:flex-1 phone:gap-2 phone:overflow-y-auto phone:p-1 phone:pr-2">
                 {tab === 'head' && colorRow('head', t('cs.head'), colors.head, color => onColor('head', color))}
-                {tab === 'head' && pictures && <p className="text-sm text-bay-dust">{t('cs.laterHead')}</p>}
                 {current.slots.map(slot => (
                     <React.Fragment key={slot}>
+                        {slot === 'ears' && pictures && <p className="text-sm text-bay-dust">{t('cs.laterHead')}</p>}
                         {slot === 'tail' && pictures && <p className="text-sm text-bay-dust">{t('cs.laterBody')}</p>}
-                        {pictures && ['jetpack','flame','pattern'].includes(slot)
-                            ? <PartTiles slot={slot} value={build[slot]} level={level} thumbs={pictures[slot]} onPick={pick(slot)} />
+                        {pictures && ['helmet','visor','jetpack','flame','pattern'].includes(slot)
+                            ? <PartTiles body={build.body} slot={slot} value={build[slot]} level={level} thumbs={pictures[slot]} onPick={pick(slot)} />
                             : <SlotTiles slot={slot} build={build} colors={colors} level={level} onPick={pick(slot)} />}
                         {slot === 'pattern' && patternRow}
+                        {slot === 'visor' && visorRow}
                     </React.Fragment>
                 ))}
                 {tab === 'jetpack' && colorRow('jetpack',t('cs.jetpack'),colors.jetpack,color => onColor('jetpack', color))}
-                {tab === 'head' && <div className="-mb-2.5 -mt-1">{visorRow}</div>}
                 {tab === 'body' && <BadgeOptions build={build} onBuild={onBuild} />}
                 {tab === 'colours' && (
                     <div className="-my-2.5 flex flex-col">

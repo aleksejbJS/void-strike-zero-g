@@ -38,14 +38,18 @@ def patina():
 
 
 def map_surface(obj,key):
-    if key not in ('red','hide','leather','gold','steel'):
+    if obj.name.startswith(('visor_', 'helmet_')):
+        from gear_paint import PAINTED
+        if key not in PAINTED:
+            return
+    elif key not in ('red','hide','leather','gold','steel'):
         return
     points = np.array([v.co[:] for v in obj.data.vertices])
     extent = np.ptp(points,axis=0)
     # Map the dominant side and top faces separately so the weave wraps the bevels.
     local = (points-points.min(axis=0))/np.maximum(.00001,extent)
     uv = obj.data.uv_layers.active or obj.data.uv_layers.new(name='SurfaceUV')
-    if key=='red':
+    if key=='red' and not obj.name.startswith('helmet_'):
         center = (points.min(axis=0)+points.max(axis=0))/2
         for f in obj.data.polygons:
             coords = []

@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createFinish } from './finish';
+import { fitHeadgear, headgearForRig } from './headgear';
 import { fitEquipment } from './equipment';
 import type { FighterLook } from '../fighter/fighterLook';
 import { assetUrl } from '../../../assetUrl';
@@ -23,7 +24,13 @@ import { stanceAt, stride } from './stride';
 export const combatAsset = (id: BodyId) =>
     assetUrl('assets/combat/' + (id === 'human-female' ? 'female' : id) + '.glb');
 // Distance from the sliding valve pivot to the bell rims, in Blender units.
-const exhaust: Record<BodyId, number> = { human: 1.18, 'human-female': 1.055, cat: 1.15, toxic: 1.335, robot: 1.15 };
+const exhaust: Record<BodyId, number> = {
+    human: 1.18,
+    'human-female': 1.055,
+    cat: 1.15,
+    toxic: 1.335,
+    robot: 1.15,
+};
 
 // Mask the back leg by skin weights, including the boot, cuff and kneepad.
 function markLeg(mesh: SkinnedMesh) {
@@ -38,13 +45,14 @@ function markLeg(mesh: SkinnedMesh) {
     mesh.geometry.setAttribute('rearWeight', new Float32BufferAttribute(weights, 1));
 }
 
-export async function loadModel(id: BodyId) {
+export async function loadModel(id: BodyId, mode: 'fitting' | 'combat' = 'fitting') {
     const { scene, animations } = await new GLTFLoader().loadAsync(combatAsset(id));
     const rig = collectBones(scene);
     const mixer = new AnimationMixer(scene);
     const action = mixer.clipAction(animations[0]).setLoop(LoopOnce, 1).play();
     const finish = createFinish(id);
     const stock: SkinnedMesh[] = [];
+    const originals: { mesh: SkinnedMesh; slot: string }[] = [];
     const meshes: SkinnedMesh[] = [];
     const textures = new Set<Texture>();
     scene.traverse((child: Object3D) => {
@@ -53,6 +61,12 @@ export async function loadModel(id: BodyId) {
         const base = node.material as MeshStandardMaterial;
         if (base.map) textures.add(base.map);
         const slot = (node.parent?.name ?? '') + ' ' + node.name;
+        if (
+            (id === 'toxic' && slot.includes('Crest')) ||
+            (id === 'robot' && /Antenna|StockOptics|StockJaw/.test(slot))
+        ) {
+            originals.push({ mesh: node, slot });
+        }
         markLeg(node);
         if (slot.includes('Jetpack')) stock.push(node);
         if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
@@ -64,8 +78,17 @@ export async function loadModel(id: BodyId) {
     if (!meshes.length) throw Error('Empty combat model ' + id);
     const body = meshes.filter(mesh => !stock.includes(mesh));
     const equipment = await fitEquipment(rig, meshes[0].skeleton, finish, exhaust[id] / 1.18);
-    function wear(look: FighterLook, team: Team, preview: boolean, hit = 0, injured = false) {
-        finish.update(look, team, hit, injured);
+    const headgear = headgearForRig(() => fitHeadgear(id, rig.Head, meshes[0].skeleton, finish));
+    if (mode !== 'combat') await headgear.prepare();
+    function wear(look: FighterLook, team: Team, preview: boolean, hit = 0, injured = false, packOnly = false) {
+        const hasGear = headgear.show(look.build, packOnly);
+        finish.update(look, team, hit, injured, hasGear);
+        const jaw = hasGear && look.build.helmet !== 'none';
+        const eyes = hasGear && look.build.visor !== 'none';
+        for (const { mesh, slot } of originals) {
+            const replaced = slot.includes('StockOptics') ? eyes : slot.includes('Antenna') ? eyes || jaw : jaw;
+            mesh.visible = !packOnly && !replaced;
+        }
         const base = equipment.show(look.build.jetpack, preview);
         stock.forEach(mesh => {
             mesh.visible = base;
@@ -73,7 +96,11 @@ export async function loadModel(id: BodyId) {
     }
     // Sequential draws share the mesh buffers. Restore local transforms even when two
     // fighters sample exactly the same time and the mixer skips constant tracks.
-    const saved = Object.values(rig).map(b => ({ b, p: b.position.clone(), q: b.quaternion.clone() }));
+    const saved = Object.values(rig).map(b => ({
+        b,
+        p: b.position.clone(),
+        q: b.quaternion.clone(),
+    }));
     function sample(frame: number) {
         for (const { b, p, q } of saved) {
             b.position.copy(p);
@@ -89,11 +116,12 @@ export async function loadModel(id: BodyId) {
     }
     return {
         scene,
+        head: rig.Head,
         mount: equipment.mount,
         preview(look: FighterLook, t: number, packOnly = false) {
             sample(7 + 5 * Math.sin(t * 1.6));
-            wear(look, Team.NONE, !packOnly);
             for (const mesh of body) mesh.visible = !packOnly;
+            wear(look, Team.NONE, !packOnly, 0, false, packOnly);
         },
         pose(f: FighterFrame, frame: number, team: Team) {
             sample(frame);
@@ -102,9 +130,13 @@ export async function loadModel(id: BodyId) {
             aim(rig, f, basis);
             wear(f.look, team, false, f.hitFlash, f.oneLeg);
             const nozzle = point(rig.Pack).addScaledVector(axis(rig.Pack), exhaust[id]);
-            return { ...basis, nozzle: { x: basis.origin + nozzle.x * basis.scale, y: -nozzle.y * basis.scale } };
+            return {
+                ...basis,
+                nozzle: { x: basis.origin + nozzle.x * basis.scale, y: -nozzle.y * basis.scale },
+            };
         },
         dispose() {
+            headgear.dispose();
             equipment.dispose();
             mixer.stopAllAction();
             mixer.uncacheRoot(scene);

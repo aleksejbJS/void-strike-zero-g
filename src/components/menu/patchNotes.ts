@@ -35,10 +35,19 @@ const BLAST = shots('blast');
 const LAST_STOP_058 = shots('last-stop-058'), STATION_058 = shots('station-058'), TUNNELS_058 = shots('tunnels-058'), HUNGER_058 = shots('hunger-058');
 // Before: the 0.5.0 fighters, already shipped as that release's "after" picture
 const FITTING_0510 = shots('fitting-0510'), PREVIEW_0510 = shots('preview-0510');
+const HEADGEAR_0511 = shots('headgear-0511');
 const FIGHTERS_059 = { before: FIGHTERS.after, after: assetUrl('assets/patch/fighters-059-after.jpg') };
 
 export const PATCH_NOTES: Record<Language, PatchNote[]> = {
     en: [
+        { version: '0.5.11', date: 'Dec 28, 2026', groups: [
+            { title: 'Headgear', points: [
+                'Helmets and visors now show on the 3D fighters, in the setup and in matches',
+                'Every fighter has four designs of their own: helmets for the humans, horns and crests for Toxic, a bandana, headset, goggles or wings for Cat',
+                'Robot gets a face kit: pick eyes and a jaw separately and change the eye glow',
+                'Your unlocked parts and saved fighters carry over',
+            ], comparisons: [{ caption: 'Headgear', ...HEADGEAR_0511 }] },
+        ] },
         { version: '0.5.10', date: 'Dec 27, 2026', groups: [
             { title: 'Fighter setup', points: [
                 'Your fighter is now a live 3D model: drag to turn it, zoom in for a close-up',
@@ -371,6 +380,14 @@ export const PATCH_NOTES: Record<Language, PatchNote[]> = {
         ] },
     ],
     ru: [
+        { version: '0.5.11', date: '28.12.2026', groups: [
+            { title: 'Шлемы и визоры', points: [
+                'Шлемы и визоры теперь видны на 3D-бойцах и в настройке, и в матче',
+                'У каждого бойца четыре своих варианта: шлемы у людей, рога и гребни у Токсика, бандана, гарнитура, очки или крылья у Кота',
+                'Роботу можно собрать лицо: глаза и челюсть выбираются отдельно, цвет свечения глаз меняется',
+                'Открытые детали и сохранённые бойцы остаются на месте',
+            ], comparisons: [{ caption: 'Шлемы и визоры', ...HEADGEAR_0511 }] },
+        ] },
         { version: '0.5.10', date: '27.12.2026', groups: [
             { title: 'Настройка бойца', points: [
                 'Ваш боец теперь живая 3D-модель: её можно повернуть и рассмотреть крупным планом',
