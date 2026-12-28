@@ -29,4 +29,5 @@ The five tint channels leave the original materials intact at preset colours.
 Markings use positions on the unposed mesh, so the pattern follows movement.
 The editor shares the game's rig and shader for its live preview and tiles.
 Level gates, appearance storage and the network format are unchanged.
-Helmets, visors, ears, optional tails and badges still use the 2D renderer.
+[Headgear and visors](../headgear/README.md) use the same fitting room and
+combat rigs. Optional ears, tails and badges still use the 2D renderer.

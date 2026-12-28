@@ -11,7 +11,10 @@ const out = path('../../public/assets/combat/');
 await mkdir(out, { recursive: true });
 const io = new NodeIO();
 await MeshoptSimplifier.ready;
-for (const name of ['Human', 'female', 'robot', 'toxic', 'cat']) {
+const roster = ['Human', 'female', 'robot', 'toxic', 'cat'];
+const requested = process.argv.slice(2);
+for (const name of requested.length ? requested : roster) {
+    if (!roster.includes(name)) throw Error('Unknown fighter ' + name);
     const source = path((name === 'Human' ? '' : 'roster/') + name + '.glb');
     const doc = await io.read(source);
     const root = doc.getRoot();
