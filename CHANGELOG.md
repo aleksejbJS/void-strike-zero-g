@@ -1,5 +1,33 @@
 # Void Strike: Zero-G - Changelog
 
+## Version 0.5.11 (2026-12-28)
+
+Helmets and visors reach the 3D fighters. Physics, hit zones, unlock levels, saves and network messages are unchanged.
+
+### 🪖 Headgear
+- Four head designs per fighter, modelled in Blender and attached to the animated head, in the setup, in matches and in the menu previews
+- Human: Infantry, Siege, Rescue, Centurion. Female Human: Pilot, Aviator, Orbital, Interceptor. Toxic: Mohawk, Ram horns, Fin, Dragon horns. Cat: Bandana, Headset, Goggles, Wingband
+- The five visors are fitted to each head and keep their color control
+- The setup and the reward panel name the parts as they look on the current fighter; the tiles are rendered from the same models
+- The close-up on the Head tab frames the head
+
+![Headgear](docs/media/headgear-3d.webp)
+
+### 🤖 Robot faces
+- The helmet slot is now the jaw and the visor slot the eyes. They are independent, and either can stay stock
+- Eye glow has its own color, with a factory color per eye type
+
+![Robot faces](docs/media/robot-faces.webp)
+
+### 🔧 Under the hood
+- `src/game/render/live/headgear.ts`: one kit per body (0.9-1.8 MB). Matches and previews download it only when a fighter wears headgear; if it fails to load, the original head stays
+- Blender source, generators and exporter: `art/human-live/headgear`, `scripts/human-live`
+- Specs: `docs/plans/2026-12-27-3d-headgear-spec.md`, `2026-12-27-headgear-concepts-spec.md`, `2026-12-28-headgear-finish-spec.md`
+
+### ⚠️ Known limits
+- Extra ears, tails and badges are saved but not drawn in 3D yet
+- Spectator tiles and ragdolls still use the illustrated fighters, with the old helmet shapes
+
 ## Version 0.5.10 (2026-12-27)
 
 The 3D fighters reach the fighter setup and the menu previews, and most of the builder shows on them. Physics, saves and network messages are unchanged.
