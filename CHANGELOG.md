@@ -1,5 +1,26 @@
 # Void Strike: Zero-G - Changelog
 
+## Version 0.5.13 (2027-01-01)
+
+Killed fighters stay 3D and fall from the exact pose they died in. Damage, hit zones, movement and match timing are unchanged. First of three planned releases on falling bodies.
+
+### 💀 Falling bodies
+- A fighter killed whole keeps its 3D model, colors, jetpack and headgear, and falls from the pose last shown on screen: running, mid-flip, flying, crouched, prone or on one leg. A fighter hidden in smoke or off screen starts from its stance
+- Bodies fall at 55% of the living fighters' pace: same arcs, longer flight, no jerk at the moment of death
+- A shot in the back drops the fighter face down, and folded legs slide out, so bodies lie flat instead of resting on their knees or on all fours
+- Online, a body starts where the fighter was drawn, and the hit pushes it the right way even with lag
+
+### ⚠️ Known limits
+- Torn and cut bodies are still illustrated. So is a new body when nine fighters and bodies are already drawn in 3D
+- A body can still hang by its head on a very narrow ledge, and the legs of a fighter killed prone against a wall can stay partly inside it
+- Falling bodies cost more drawing time. Stress test with 12 bodies every 3 s on a Mac: average frame 3.0 to 3.6 ms with eight living fighters, 1.9 to 3.6 ms with two
+
+### 🔧 Under the hood
+- The corpse simulation drives the 3D skeleton (`src/game/render/live/corpseRig.ts`); a body at rest keeps its last picture and is not redrawn
+- `DEATH` events carry optional `victim`, `team` and `jet`; older hosts and guests still work
+- Test range (`#range`): M makes the dummies run, jump or fly
+- Spec: `docs/plans/2026-12-31-soldat-ragdoll-spec.md`
+
 ## Version 0.5.12 (2026-12-31)
 
 New combat sound with direction and distance. Weapon balance, physics and match timing are unchanged.

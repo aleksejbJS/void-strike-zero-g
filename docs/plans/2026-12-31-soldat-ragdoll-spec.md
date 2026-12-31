@@ -158,3 +158,9 @@ physics, helmets knocked off by strong hits, and body impact sounds.
 - Collision with cover comes from the owner's request that deaths depend on surrounding objects.
 - One impact surface per map instead of a material on every platform.
 - Torn and cut bodies stay illustrated until a later release (told to the owner with the approaches).
+
+## Changes after the owner's try-out (2027-01-01)
+
+- Bodies fall at 55% of the living fighters' pace (`BODY_TEMPO`), eased in within 0.1 s: at full pace they felt twice too fast.
+- A plain shot in the back drops the fighter face down (a change to the launch), and folded legs slide out (`corpseSlump.ts`,
+  pulled forward from release 2): from the real 3D poses many bodies came to rest sitting, kneeling or on all fours.

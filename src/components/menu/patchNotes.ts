@@ -36,10 +36,19 @@ const LAST_STOP_058 = shots('last-stop-058'), STATION_058 = shots('station-058')
 // Before: the 0.5.0 fighters, already shipped as that release's "after" picture
 const FITTING_0510 = shots('fitting-0510'), PREVIEW_0510 = shots('preview-0510');
 const HEADGEAR_0511 = shots('headgear-0511');
+const BODIES_0513 = shots('bodies-0513');
 const FIGHTERS_059 = { before: FIGHTERS.after, after: assetUrl('assets/patch/fighters-059-after.jpg') };
 
 export const PATCH_NOTES: Record<Language, PatchNote[]> = {
     en: [
+        { version: '0.5.13', date: 'Jan 1, 2027', groups: [
+            { title: 'Falling bodies', points: [
+                'A killed fighter stays the same 3D model and falls from the exact pose it died in: running, jumping, flying or lying down',
+                'Bodies fall slower and feel heavier, so you can follow every somersault',
+                'Shot in the back, a fighter falls face down; bodies lie flat instead of freezing on their knees',
+                'Torn and cut bodies are still drawn the old way',
+            ], comparisons: [{ caption: 'Falling bodies', ...BODIES_0513 }] },
+        ] },
         { version: '0.5.12', date: 'Dec 31, 2026', groups: [
             { title: 'Combat sound', points: [
                 'All nine weapons have new sounds of their own; the chainsaw and flamethrower run without a break while you fire',
@@ -388,6 +397,14 @@ export const PATCH_NOTES: Record<Language, PatchNote[]> = {
         ] },
     ],
     ru: [
+        { version: '0.5.13', date: '01.01.2027', groups: [
+            { title: 'Падение тел', points: [
+                'Убитый боец остаётся той же 3D-моделью и падает из позы, в которой погиб: на бегу, в прыжке, в полёте или лёжа',
+                'Тела падают медленнее и кажутся тяжелее: можно разглядеть каждое сальто',
+                'От выстрела в спину боец падает лицом вниз, а тела ложатся на пол, а не замирают на коленях',
+                'Разорванные и разрезанные тела пока рисуются по-старому',
+            ], comparisons: [{ caption: 'Падение тел', ...BODIES_0513 }] },
+        ] },
         { version: '0.5.12', date: '31.12.2026', groups: [
             { title: 'Звук боя', points: [
                 'У всех девяти видов оружия новые собственные звуки; бензопила и огнемёт звучат без разрывов, пока вы стреляете',
