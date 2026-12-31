@@ -6,10 +6,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PeerSocket } from '../../../game/net/peerSocket';
 import { SpectatorSession } from '../../../game/net/spectatorSession';
 import { createMatchView, MatchView } from '../../../game/render/matchView/matchView';
-import { playSound } from '../../../game/systems/audio';
-import { playCoverSoundEvent } from '../../../game/systems/coverAudio';
-import { playFlameSoundEvent } from '../../../game/systems/flameAudio';
-import { WeaponType } from '../../../types';
+import { playWorldSound } from '../../../game/sound/route';
+import { initAudio, muteEffects } from '../../../game/systems/audio';
+import { stopCombat } from '../../../game/sound/mixer';
 import { emptyWatchState } from './watchState';
 
 export type TileStatus = 'connecting' | 'live' | 'full' | 'ended' | 'host_left';
@@ -28,8 +27,6 @@ export const WATCH_ANSWER_TIMEOUT_MS = 30_000;
 /** PeerJS may never report a host tab that closed; a host that sends nothing for this long is gone. */
 export const WATCH_SILENCE_TIMEOUT_MS = 5_000;
 
-type SoundName = Parameters<typeof playSound>[0];
-
 const scoreKey = (players: readonly TileScore[]) => players.map(p => `${p.name}:${p.score}`).join('|');
 
 export const MatchTile: React.FC<MatchTileProps> = ({ peerId, audible, expanded, onStatus, onScore }) => {
@@ -38,6 +35,20 @@ export const MatchTile: React.FC<MatchTileProps> = ({ peerId, audible, expanded,
     const [status, setStatus] = useState<TileStatus>('connecting');
     // Latest props, read by the long-lived session and frame loop
     const audibleRef = useRef(audible);
+    useEffect(() => {
+        if (!audible) return;
+        const unlock = () => { initAudio().catch(error => console.error('Spectator audio failed', error)); };
+        unlock();
+        muteEffects(false);
+        window.addEventListener('pointerup', unlock);
+        window.addEventListener('keydown', unlock);
+        return () => {
+            window.removeEventListener('pointerup', unlock);
+            window.removeEventListener('keydown', unlock);
+            stopCombat();
+            muteEffects(true);
+        };
+    }, [audible]);
     const expandedRef = useRef(expanded);
     const onStatusRef = useRef(onStatus);
     const onScoreRef = useRef(onScore);
@@ -94,9 +105,7 @@ export const MatchTile: React.FC<MatchTileProps> = ({ peerId, audible, expanded,
             onEnded: giveUp,
             onSound: e => {
                 if (e.type !== 'SOUND' || !audibleRef.current) return;
-                if (e.sound === 'cover') playCoverSoundEvent(e.subtype, false);
-                else if (e.sound === 'flame') playFlameSoundEvent(e.subtype, false);
-                else playSound(e.sound as SoundName, e.subtype as WeaponType | undefined);
+                playWorldSound(e, state);
             },
         });
 

@@ -1,3 +1,5 @@
+import { playSample } from '../sound/mixer';
+import type { Mix } from '../sound/space';
 // Sounds of cover being hit and broken, synthesised with Web Audio like audio.ts: a wood crack, a metal
 // clang, a glass shatter and a hollow barrel with a hiss of leaking fuel. The simulation announces them as
 // SOUND events {sound: 'cover', subtype: '<kind>:<hit|break>'}; playCoverSoundEvent plays one for a client.
@@ -93,14 +95,15 @@ const RECIPES: Record<CoverKind, Record<CoverSoundAction, Recipe>> = {
 };
 
 /** Play the sound of a piece of cover being hit or broken. Nothing while muted or before audio is started. */
-export const playCoverSound = (kind: CoverKind, action: CoverSoundAction, muted: boolean): void => {
+export const playCoverSound = (kind: CoverKind, action: CoverSoundAction, muted: boolean, mix?: Mix): void => {
     if (muted) return;
     const bus = sfxOutput();
     if (!bus) return;
-    const key = `${kind}:${action}`, now = bus.ctx.currentTime;
-    if (now - (lastPlayed.get(key) ?? -MIN_GAP) < MIN_GAP) return;
-    lastPlayed.set(key, now);
     try {
+        if (playSample(bus, 'cover', kind + ':' + action, mix)) return;
+        const key = `${kind}:${action}`, now = bus.ctx.currentTime;
+        if (now - (lastPlayed.get(key) ?? -MIN_GAP) < MIN_GAP) return;
+        lastPlayed.set(key, now);
         RECIPES[kind][action](bus);
     } catch (e) {
         console.warn('Cover audio error', e);
@@ -108,8 +111,8 @@ export const playCoverSound = (kind: CoverKind, action: CoverSoundAction, muted:
 };
 
 /** Play a SOUND event's subtype ('wood:hit'). A subtype this version does not know (a newer host) is ignored. */
-export const playCoverSoundEvent = (subtype: string | undefined, muted: boolean): void => {
+export const playCoverSoundEvent = (subtype: string | undefined, muted: boolean, mix?: Mix): void => {
     const [kind, action] = (subtype ?? '').split(':');
     if (!Object.hasOwn(COVER_SPECS, kind) || (action !== 'hit' && action !== 'break')) return;
-    playCoverSound(kind as CoverKind, action, muted);
+    playCoverSound(kind as CoverKind, action, muted, mix);
 };

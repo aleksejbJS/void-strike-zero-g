@@ -40,6 +40,14 @@ const FIGHTERS_059 = { before: FIGHTERS.after, after: assetUrl('assets/patch/fig
 
 export const PATCH_NOTES: Record<Language, PatchNote[]> = {
     en: [
+        { version: '0.5.12', date: 'Dec 31, 2026', groups: [
+            { title: 'Combat sound', points: [
+                'All nine weapons have new sounds of their own; the chainsaw and flamethrower run without a break while you fire',
+                'You can hear where a fight is: left or right, near or far, and muffled behind walls',
+                'Shots and explosions echo in Tunnels',
+                'New sounds for reloads, pickups, explosions, body and robot hits, and breaking wood, metal and glass',
+            ] },
+        ] },
         { version: '0.5.11', date: 'Dec 28, 2026', groups: [
             { title: 'Headgear', points: [
                 'Helmets and visors now show on the 3D fighters, in the setup and in matches',
@@ -380,6 +388,14 @@ export const PATCH_NOTES: Record<Language, PatchNote[]> = {
         ] },
     ],
     ru: [
+        { version: '0.5.12', date: '31.12.2026', groups: [
+            { title: 'Звук боя', points: [
+                'У всех девяти видов оружия новые собственные звуки; бензопила и огнемёт звучат без разрывов, пока вы стреляете',
+                'Теперь слышно, где идёт бой: слева или справа, близко или далеко, а за стенами звук глуше',
+                'В «Тоннелях» у выстрелов и взрывов появилось эхо',
+                'Новые звуки перезарядки, подбора, взрывов, попаданий по бойцам и роботам, ломающегося дерева, металла и стекла',
+            ] },
+        ] },
         { version: '0.5.11', date: '28.12.2026', groups: [
             { title: 'Шлемы и визоры', points: [
                 'Шлемы и визоры теперь видны на 3D-бойцах и в настройке, и в матче',

@@ -3,7 +3,8 @@
 
 import { Application } from 'pixi.js';
 import { GameMode, NetworkMode } from '../../types';
-import { prepareAudio } from '../systems/audio';
+import { stopCombat } from '../sound/mixer';
+import { prepareAudio, muteEffects } from '../systems/audio';
 import { generateAssets } from '../systems/assets';
 import { clearBotMemory } from '../systems/bot';
 import { clearMarks } from '../systems/marks';
@@ -83,6 +84,7 @@ export class GameSession {
         const { o, app } = this;
         // Creating the audio context stalls ~250 ms: do it while the match loads, not on the first shot
         prepareAudio().catch(err => console.error('Audio prepare failed:', err));
+        muteEffects(o.muted());
         await app.init({ resizeTo: window, backgroundColor: 0x020617, antialias: true, autoDensity: true });
         if (this.disposed) { destroyApp(app); return; } // keep textures: shared via the generateAssets() cache
         this.appReady = true;
@@ -144,6 +146,8 @@ export class GameSession {
     dispose(): void {
         const { o } = this;
         this.disposed = true;
+        stopCombat();
+        muteEffects(true);
         this.cleanups.splice(0).forEach(cleanup => cleanup());
         gameEvents.clear();
         this.look?.destroy(); // frees the baked map textures before the app goes away
@@ -182,6 +186,7 @@ export class GameSession {
 
     /** Offline only: a finished round or match starts over (online the room resets itself). */
     private restartRound(): void {
+        stopCombat();
         resetVisualCache(this.cache); // the layers are emptied below; fresh views come next frame
         if (this.layers) clearRoundLayers(this.layers);
         clearMarks();

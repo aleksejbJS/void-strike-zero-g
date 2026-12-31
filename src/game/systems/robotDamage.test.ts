@@ -28,12 +28,16 @@ describe('robot victims spark and leak oil instead of bleeding', () => {
     it('turns a hit on a robot into sparks and a few oil drops, and keeps red blood for everyone else', () => {
         emitHitEffect(robot(), 10, 20);
         expect(events).toEqual([
+            { type: 'SOUND', sound: 'hit', subtype: 'metal', x: 10, y: 20 },
             { type: 'EFFECT', effect: 'spark', x: 10, y: 20, color: ROBOT_SPARK, count: 6 },
             { type: 'EFFECT', effect: 'blood', x: 10, y: 20, color: ROBOT_OIL, count: 3 },
         ]);
         events = [];
         emitHitEffect(human(), 10, 20);
-        expect(events).toEqual([{ type: 'EFFECT', effect: 'blood', x: 10, y: 20, color: '#ef4444', count: 6 }]);
+        expect(events).toEqual([
+            { type: 'SOUND', sound: 'hit', subtype: 'body', x: 10, y: 20 },
+            { type: 'EFFECT', effect: 'blood', x: 10, y: 20, color: '#ef4444', count: 6 },
+        ]);
     });
 
     it('throws oil and sparks and leaves an oil puddle when a robot dies; a human still bleeds red', () => {

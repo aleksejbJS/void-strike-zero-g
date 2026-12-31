@@ -54,5 +54,5 @@ export const fireFlame = (state: GameState, p: Entity, origin: Vector2, dir: Vec
         damageCover(state, cover, stats.damage * FLAME_COVER_MULT[cover.kind], p.id, now);
     }
 
-    gameEvents.emit({ type: 'SOUND', sound: 'flame', subtype: 'spray' });
+    gameEvents.emit({ type: 'SOUND', sound: 'flame', subtype: 'spray', x: origin.x, y: origin.y, emitter: p.id });
 };

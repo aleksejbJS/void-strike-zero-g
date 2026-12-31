@@ -35,6 +35,6 @@ export const rollTankIgnition = (
     if (chance <= 0 || rand() >= chance) return false;
     target.tankFuseAt = now + TANK_FUSE_MS;
     target.tankBy = attackerId;
-    gameEvents.emit({ type: 'SOUND', sound: 'flame', subtype: 'ignite' });
+    gameEvents.emit({ type: 'SOUND', sound: 'flame', subtype: 'ignite', x: target.pos.x, y: target.pos.y - 40 });
     return true;
 };

@@ -10,7 +10,7 @@ import { isIntact } from './coverGeometry';
 export const emitCoverEvent = (cover: Cover, action: CoverAction): void => {
     const { h } = COVER_SPECS[cover.kind];
     gameEvents.emit({ type: 'COVER', action, kind: cover.kind, x: cover.pos.x, y: cover.pos.y - h / 2 });
-    if (action !== 'restore') gameEvents.emit({ type: 'SOUND', sound: 'cover', subtype: `${cover.kind}:${action}` });
+    if (action !== 'restore') gameEvents.emit({ type: 'SOUND', sound: 'cover', subtype: `${cover.kind}:${action}`, x: cover.pos.x, y: cover.pos.y - h / 2 });
 };
 
 /**

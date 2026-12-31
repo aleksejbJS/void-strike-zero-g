@@ -1,3 +1,5 @@
+import { playSample, spatialChannel } from '../sound/mixer';
+import type { Mix } from '../sound/space';
 // Sounds of the flamethrower, synthesised with Web Audio like coverAudio.ts. The simulation announces them
 // as SOUND events {sound: 'flame', subtype: 'spray' | 'ignite'}: a spray comes with every flame tick
 // (10 per second) and keeps one steady roar going (flameRoar.ts), with a whoomp when a stream starts and
@@ -74,20 +76,25 @@ const RECIPES: Record<FlameSound, (bus: Bus) => void> = {
 };
 
 /** Play a flamethrower sound. Nothing while muted or before audio is started. */
-export const playFlameSound = (kind: FlameSound, muted: boolean): void => {
+export const playFlameSound = (kind: FlameSound, muted: boolean, mix?: Mix): void => {
     if (muted) return;
     const bus = sfxOutput();
     if (!bus) return;
     try {
-        RECIPES[kind](bus);
+        if (playSample(bus, 'flame', kind, mix)) return;
+        if (mix && kind === 'ignite') {
+            const input = bus.ctx.createGain();
+            input.connect(spatialChannel(bus, mix, 1).filter);
+            RECIPES[kind]({ ctx: bus.ctx, out: input });
+        } else RECIPES[kind](bus);
     } catch (e) {
         console.warn('Flame audio error', e);
     }
 };
 
 /** Play a SOUND event's subtype ('spray' or 'ignite'). A subtype this version does not know (a newer host) is ignored. */
-export const playFlameSoundEvent = (subtype: string | undefined, muted: boolean): void => {
-    if (subtype === 'spray' || subtype === 'ignite') playFlameSound(subtype, muted);
+export const playFlameSoundEvent = (subtype: string | undefined, muted: boolean, mix?: Mix): void => {
+    if (subtype === 'spray' || subtype === 'ignite') playFlameSound(subtype, muted, mix);
 };
 
 /**
