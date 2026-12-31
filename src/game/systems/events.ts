@@ -25,10 +25,11 @@ export type GameEvent =
     // `from` = blast centre / muzzle / beam origin, `vel` = victim velocity, `weapon` = the gun it held,
     // `blast` = killed by an explosion's splash, not a shot (missing from older hosts),
     // `oneLeg` = it had already lost a leg to a railgun wound (missing from older hosts: two legs),
+    // `victim`/`team` = who died, `jet` = its jetpack was thrusting (all three missing from older hosts),
     // `tank` = id of the lit fuel tank left on the corpse: a TANK_BLAST with that id gibs it later.
     | { type: 'DEATH'; x: number; y: number; color: string; height: number; parts?: RagdollColors;
         kind?: DeathKind; from?: Vector2; vel: Vector2; facing: 1 | -1; weapon?: WeaponType; blast?: boolean; oneLeg?: boolean;
-        tank?: string }
+        tank?: string; victim?: string; team?: Team; jet?: boolean }
     // A lit fuel tank blew up at x/y: clients throw its burning fuel, and tear apart the corpse carrying tank `id`
     // (see DEATH.tank) if there is one (a living carrier's tank has no corpse). The explosion itself comes as an EFFECT.
     | { type: 'TANK_BLAST'; id: string; x: number; y: number }

@@ -1,13 +1,15 @@
 // The corpses lying in the world: adding one per death, stepping them, and the cap on how many.
 // Display side only: each client builds its own corpses from DEATH events, the server never does.
 
-import { GameState, WeaponType } from '../../../types';
+import { GameState, Team, WeaponType } from '../../../types';
 import type { DeathEvent, LimbEvent } from '../events';
 import { isDeathKind } from '../deathKind';
 import { Corpse, createCorpse } from './corpseBody';
 import { stepCorpse } from './corpseStep';
 import { launchCorpse, launchLimb } from './corpseLaunch';
 import { corpseTankFire } from './corpseTank';
+import { seedFromPose, seedFromStance } from './corpseSeed';
+import { forgetPose, freshPose } from './lastPose';
 
 /** At most this many bodies lie before the oldest one starts fading (torn legs do not count). */
 export const MAX_CORPSES = 12;
@@ -19,6 +21,16 @@ const WEAPON_TYPES: ReadonlySet<unknown> = new Set(Object.values(WeaponType));
 /** The held weapon if it is one we know; a host may send anything (a number would break drawing every frame). */
 const knownWeapon = (weapon: unknown): WeaponType | undefined =>
     WEAPON_TYPES.has(weapon) ? weapon as WeaponType : undefined;
+
+const TEAMS: ReadonlySet<unknown> = new Set(Object.values(Team));
+
+/** A whole body starts in the pose its fighter was last shown in, or else in its stance; torn ones start standing. */
+const seedPose = (state: GameState, c: Corpse, e: DeathEvent) => {
+    if (c.kind !== 'fall' && c.kind !== 'thrown') return;
+    const shown = typeof e.victim === 'string' ? freshPose(state, e.victim, Date.now()) : undefined;
+    if (shown) seedFromPose(c, shown, e);
+    else seedFromStance(c, e.height, e, c.weapon, e.parts?.build?.body);
+};
 
 /** Start the corpse's fade now (it keeps its usual fade length); one already fading is left alone. */
 const fadeNow = (c: Corpse) => {
@@ -46,6 +58,9 @@ export const addCorpse = (state: GameState, e: DeathEvent): Corpse => {
     makeRoom(state);
     const oneLeg = typeof e.oneLeg === 'boolean' ? e.oneLeg : undefined;
     const corpse = createCorpse({ ...e, kind: isDeathKind(e.kind) ? e.kind : 'fall', weapon: knownWeapon(e.weapon), oneLeg });
+    if (TEAMS.has(e.team)) corpse.team = e.team;
+    seedPose(state, corpse, e);
+    if (typeof e.victim === 'string') forgetPose(state, e.victim);
     // A host may send anything: only a real boolean says shot or splash
     launchCorpse(corpse, e.from, e.vel ?? STILL, typeof e.blast === 'boolean' ? e.blast : undefined);
     if (typeof e.tank === 'string') corpse.tankId = e.tank;
