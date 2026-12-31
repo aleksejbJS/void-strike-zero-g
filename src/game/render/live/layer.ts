@@ -20,6 +20,21 @@ export function beginSharedCombatFrame(layer: Container, batch: CombatBatch) {
     batch.begin();
 }
 
+/** The 3D stage of this layer, once it runs; undefined when it is loading, unavailable or has failed. */
+export const combatStage = (layer: Container): CombatBatch | undefined => layers.get(layer) ?? undefined;
+
+/** Does this layer leave out what is outside the camera's view? */
+export const stageCulls = (layer: Container): boolean => !borrowed.has(layer);
+
+/** The stage failed: this layer goes on illustrated. */
+export function dropCombatStage(layer: Container, error: unknown) {
+    console.error('3D render failed, reverting to illustrated fighters', error);
+    const batch = layers.get(layer);
+    layers.set(layer, null);
+    // After this frame: sprites drawn earlier in it still show the stage's pictures
+    if (batch) setTimeout(() => batch.dispose());
+}
+
 export function beginCombatFrame(layer: Container) {
     if (!layer || typeof WebGL2RenderingContext === 'undefined') return;
     if (!layers.has(layer)) {
@@ -59,9 +74,7 @@ export function drawCombatant(c: Container, f: FighterFrame, now: number, p: Ent
                 return true;
             }
         } catch (error) {
-            console.error('3D render failed, reverting to illustrated fighters', error);
-            layers.set(c.parent, null);
-            batch.dispose();
+            dropCombatStage(c.parent, error);
         }
     }
     hideCombatSprite(c);

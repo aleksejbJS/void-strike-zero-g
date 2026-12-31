@@ -8,7 +8,7 @@ import { flameColors } from '../fighter/parts/flamePalette';
 import { glowTexture } from '../effects/glowTextures';
 import { drawHurtSparks, hurtBurst } from '../characters/robotHurtSparks';
 import { drawFuelTank, drawFuelHose } from '../fighter/fuelTankBack';
-import { drawStump, stumpTip } from '../fighter/fighterStump';
+import { drawLostLeg } from './lostLeg';
 import { TILE } from './tile';
 
 function attach(c: Container) {
@@ -48,13 +48,7 @@ export function showCombatSprite(c: Container, image: Texture, f: FighterFrame, 
     root.scale.set(f.facing * RIG_SCALE * (1 + 0.18 * squash), RIG_SCALE * (1 - 0.16 * squash));
     sprite.texture = image;
     jet.clear();
-    if (f.oneLeg) {
-        if (f.look.build.body === 'robot') {
-            const tip = stumpTip(pose);
-            jet.moveTo(pose.hip.x, pose.hip.y).lineTo(tip.x, tip.y).stroke({ width: 5, color: 0x514539 });
-            jet.circle(tip.x, tip.y, 2).fill(0xffaa26);
-        } else drawStump(jet, pose, f.look);
-    }
+    if (f.oneLeg) drawLostLeg(jet, pose, f.look);
     if (f.weaponType === WeaponType.FLAMETHROWER || f.tankLit) drawFuelTank(jet, pose);
     if (f.weaponType === WeaponType.FLAMETHROWER) drawFuelHose(jet, pose, grip);
     const hurt = f.look.build.body === 'robot' && f.expression === 'hurt';
