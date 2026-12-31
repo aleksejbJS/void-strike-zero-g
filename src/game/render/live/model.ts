@@ -15,9 +15,11 @@ import { assetUrl } from '../../../assetUrl';
 import { Team } from '../../../types';
 import type { BodyId } from '../../build/bodyTypes';
 import type { FighterFrame } from '../fighter/fighterView';
+import type { Joints } from '../../systems/ragdoll/lastPose';
 import { axis, point } from './rig';
 import { createPoser } from './poser';
 import { rigJoints } from './joints';
+import type { ShownFighter } from './joints';
 
 export const combatAsset = (id: BodyId) =>
     assetUrl('assets/combat/' + (id === 'human-female' ? 'female' : id) + '.glb');
@@ -109,6 +111,12 @@ export async function loadModel(id: BodyId, mode: 'fitting' | 'combat' = 'fittin
                 joints: rigJoints(rig, f, basis),
                 nozzle: { x: basis.origin + nozzle.x * basis.scale, y: -nozzle.y * basis.scale },
             };
+        },
+        /** Poses a dead fighter: as it was last shown, with every bone turned onto `target` (see corpseRig.ts). */
+        corpse({ frame: f, step, team }: ShownFighter, target: Joints) {
+            const basis = poser.corpse(f, step, target);
+            wear(f.look, team, false, 0, f.oneLeg);
+            return { ...basis, hip: rigJoints(rig, f, basis).hip };
         },
         dispose() {
             headgear.dispose();
