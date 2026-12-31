@@ -12,26 +12,12 @@ import type { CombatBatch } from '../live/layer';
 import { isOffscreen } from '../offscreen';
 import { rigPoints } from './corpsePose';
 import { sharePlaces } from './corpsePlaces';
+import { isMoving } from './corpseRest';
 import { shownOf } from './corpseShown';
 import { createCorpseView, CorpseView, destroyCorpseView, toIllustrated, updateCorpseView } from './corpseView';
 
 /** What the player sees this frame: decides who needs a 3D place. */
 export interface Eye { players: Entity[]; camera: Vector2; w: number; h: number }
-
-/** A body whose every point stayed within this (world units)... */
-const STILL = 0.05;
-/** ...for this many ticks lies at rest. */
-const REST_TICKS = 30;
-
-/** Is the corpse moving, or not at rest for long enough yet? */
-const isMoving = (v: CorpseView, c: Corpse): boolean => {
-    const at = Object.values(c.points).flatMap(p => [p.x, p.y]);
-    if (!v.restAt || at.some((n, i) => Math.abs(n - v.restAt![i]) >= STILL)) {
-        v.restAt = at;
-        v.restSince = c.age;
-    }
-    return c.age - (v.restSince ?? c.age) < REST_TICKS;
-};
 
 const wants3D = (c: Corpse, stage: CombatBatch): boolean => {
     const body = c.colors?.build?.body;

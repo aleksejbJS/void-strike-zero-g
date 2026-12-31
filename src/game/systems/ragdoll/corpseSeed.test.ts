@@ -81,6 +81,22 @@ describe('a corpse from the last shown pose', () => {
         expect(off(addCorpse(game, death()), 'hip', joints.hip, FEET)).toBeLessThan(0.001);
     });
 
+    it.each(['fall', 'thrown'] as const)('a %s body drawn behind the real fighter is pushed as if there were no lag', kind => {
+        const joints = turnedJoints(0);
+        const from = { x: FEET.x - 22, y: FEET.y - 45 }; // a bullet in the back of someone running right
+        const travel = (lag: number) => {
+            const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+            const feet = { x: FEET.x - lag, y: FEET.y };
+            remember(joints, 1, feet);
+            const c = addCorpse(game, death({ kind, from }));
+            random.mockRestore();
+            return ids.map(id => [c.points[id].x - c.points[id].px, c.points[id].y - c.points[id].py]).flat();
+        };
+        const real = travel(0);
+        travel(32).forEach((v, i) => expect(v).toBeCloseTo(real[i], 5));
+        expect(real.some(v => v > 0)).toBe(true);
+    });
+
     it('gib and cut ignore the pose', () => {
         for (const kind of ['gib', 'cut'] as const) {
             remember(turnedJoints(2));

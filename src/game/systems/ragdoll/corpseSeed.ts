@@ -33,14 +33,18 @@ export const seedFromJoints = (c: Corpse, feet: Vector2, joints: Joints): void =
     c.slack = new Set(HINGES.filter(h => hingeBend(c, h) < 0).map(h => h[1]));
 };
 
-/** Seeds `c` with the pose its fighter was last shown in; false (and `c` untouched) when that pose has a broken number. */
-export const seedFromPose = (c: Corpse, pose: LastPose, died: Vector2): boolean => {
+/**
+ * Seeds `c` with the pose its fighter was last shown in and gives how far from `died` the body starts (online,
+ * fighters are drawn a little behind); undefined (and `c` untouched) when that pose has a broken number.
+ */
+export const seedFromPose = (c: Corpse, pose: LastPose, died: Vector2): Vector2 | undefined => {
     const joints = pose.joints();
-    if (![pose.feet, ...Object.values(joints)].every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) return false;
+    if (![pose.feet, ...Object.values(joints)].every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) return undefined;
     c.facing = pose.facing;
-    seedFromJoints(c, distance(pose.feet, died) <= MAX_LAG ? pose.feet : died, joints);
+    const feet = distance(pose.feet, died) <= MAX_LAG ? pose.feet : died;
+    seedFromJoints(c, feet, joints);
     c.shown = pose.shown;
-    return true;
+    return { x: feet.x - died.x, y: feet.y - died.y };
 };
 
 /** Seeds `c` with the stance a fighter of this height was in; a standing (or unknown) one is left as it is. */

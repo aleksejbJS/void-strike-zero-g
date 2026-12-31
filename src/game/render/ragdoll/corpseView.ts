@@ -13,11 +13,12 @@ import { gripPoints } from '../fighter/weaponGrips';
 import { IDLE_PARTS } from '../fighter/parts/partMotionFrame';
 import { drawRagdollShape, lookOfCorpse } from '../ragdollView';
 import { cutLegsOf, piecesOf, poseFromCorpse } from './corpsePose';
+import type { RestWatch } from './corpseRest';
 import { drawLegsHalf } from './cutHalves';
 import { CorpseSprite, createCorpseSprite } from '../live/corpseSprite';
 import { CorpseArt, createCorpseArt, updateCorpseArt } from '../characters/corpseArt';
 
-export interface CorpseView {
+export interface CorpseView extends RestWatch {
     root: Container;
     live?: CorpseSprite;   // a whole body (fall, thrown) drawn by the 3D stage: syncCorpses.ts keeps its picture
     fighter?: FighterView; // ...or illustrated
@@ -27,8 +28,6 @@ export interface CorpseView {
     head?: HeadRoll;       // a torn-off head (gib): it turns on its own, not with the neck it left
     legsLook?: FighterLook; // cut legs: redrawn when they move, bending at the knees with their points
     drawnAt?: number[];     // the points (x, y, x, y...) the body or cut legs were last drawn at
-    restAt?: number[];      // 3D bodies: the points when it last moved...
-    restSince?: number;     // ...and its age then
     drawnContacts?: number; // a changed support state must redraw even when its points lie still
 }
 

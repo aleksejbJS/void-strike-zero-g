@@ -1,7 +1,7 @@
 // The corpses lying in the world: adding one per death, stepping them, and the cap on how many.
 // Display side only: each client builds its own corpses from DEATH events, the server never does.
 
-import { GameState, Team, WeaponType } from '../../../types';
+import { GameState, Team, Vector2, WeaponType } from '../../../types';
 import type { DeathEvent, LimbEvent } from '../events';
 import { isDeathKind } from '../deathKind';
 import { Corpse, createCorpse } from './corpseBody';
@@ -24,11 +24,16 @@ const knownWeapon = (weapon: unknown): WeaponType | undefined =>
 
 const TEAMS: ReadonlySet<unknown> = new Set(Object.values(Team));
 
-/** A whole body starts in the pose its fighter was last shown in, or else in its stance; torn ones start standing. */
-const seedPose = (state: GameState, c: Corpse, e: DeathEvent) => {
-    if (c.kind !== 'fall' && c.kind !== 'thrown') return;
+/**
+ * A whole body starts in the pose its fighter was last shown in, or else in its stance; torn ones start standing.
+ * Gives how far from the event's place the body starts.
+ */
+const seedPose = (state: GameState, c: Corpse, e: DeathEvent): Vector2 => {
+    if (c.kind !== 'fall' && c.kind !== 'thrown') return STILL;
     const shown = typeof e.victim === 'string' ? freshPose(state, e.victim, Date.now()) : undefined;
-    if (!shown || !seedFromPose(c, shown, e)) seedFromStance(c, e.height, e, c.weapon, e.parts?.build?.body);
+    const shift = shown && seedFromPose(c, shown, e);
+    if (!shift) seedFromStance(c, e.height, e, c.weapon, e.parts?.build?.body);
+    return shift ?? STILL;
 };
 
 /** Start the corpse's fade now (it keeps its usual fade length); one already fading is left alone. */
@@ -58,10 +63,12 @@ export const addCorpse = (state: GameState, e: DeathEvent): Corpse => {
     const oneLeg = typeof e.oneLeg === 'boolean' ? e.oneLeg : undefined;
     const corpse = createCorpse({ ...e, kind: isDeathKind(e.kind) ? e.kind : 'fall', weapon: knownWeapon(e.weapon), oneLeg });
     if (TEAMS.has(e.team)) corpse.team = e.team;
-    seedPose(state, corpse, e);
+    const shift = seedPose(state, corpse, e);
     if (typeof e.victim === 'string') forgetPose(state, e.victim);
+    // The hit moves along with the body, or a runner drawn behind the bullet would fall toward the shooter
+    const from = e.from && { x: e.from.x + shift.x, y: e.from.y + shift.y };
     // A host may send anything: only a real boolean says shot or splash
-    launchCorpse(corpse, e.from, e.vel ?? STILL, typeof e.blast === 'boolean' ? e.blast : undefined);
+    launchCorpse(corpse, from, e.vel ?? STILL, typeof e.blast === 'boolean' ? e.blast : undefined);
     if (typeof e.tank === 'string') corpse.tankId = e.tank;
     state.corpses.push(corpse);
     return corpse;
