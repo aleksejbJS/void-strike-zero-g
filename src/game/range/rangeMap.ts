@@ -65,4 +65,7 @@ const DUMMY_LEDGES: PlatformDef[] = DUMMY_SPOTS.map(({ pos }) => (
     { x: pos.x - LEDGE_W / 2, y: pos.y, w: LEDGE_W, h: LEDGE_H, color: LEDGE }
 ));
 
-export const RANGE_PLATFORMS: Omit<Platform, 'id'>[] = [...RANGE_WALLS, ...DUMMY_LEDGES];
+/** Under the flying dummies (rangeMotion.ts), above every line of fire: bodies land on it and slip off its edges. */
+const WIDE_LEDGE: PlatformDef = { x: 330, y: 430, w: 240, h: LEDGE_H, color: LEDGE };
+
+export const RANGE_PLATFORMS: Omit<Platform, 'id'>[] = [...RANGE_WALLS, ...DUMMY_LEDGES, WIDE_LEDGE];

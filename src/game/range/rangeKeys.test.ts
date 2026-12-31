@@ -34,6 +34,18 @@ describe('applyRangeKey', () => {
         expect(range).toEqual({ ...createRangeState(), resetRequested: true });
     });
 
+    it('M steps still, run, jump, jet, still and asks for a reset', () => {
+        const range = createRangeState();
+        const seen = ['KeyM', 'KeyM', 'KeyM', 'KeyM'].map(code => {
+            range.resetRequested = false;
+            expect(applyRangeKey(code, range)).toBe(true);
+            expect(range.resetRequested).toBe(true);
+            return range.motion;
+        });
+        expect(createRangeState().motion).toBe('still');
+        expect(seen).toEqual(['run', 'jump', 'jet', 'still']);
+    });
+
     it('does not handle any other key and changes nothing', () => {
         const range = createRangeState();
         for (const code of ['KeyW', 'Escape', 'Space', 'KeyX', 'c', 'Digit1']) {

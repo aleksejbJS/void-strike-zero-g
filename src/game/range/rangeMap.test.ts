@@ -132,7 +132,7 @@ describe('range dummy spots', () => {
     });
 
     it('gives every dummy its own narrow ledge', () => {
-        expect(LEDGES).toHaveLength(DUMMY_SPOTS.length);
+        expect(LEDGES).toHaveLength(DUMMY_SPOTS.length + 1); // and the wide one
         for (const spot of DUMMY_SPOTS) {
             const own = LEDGES.filter(p => p.y === spot.pos.y && spot.pos.x >= p.x && spot.pos.x <= p.x + p.w);
             expect(own, `${spot.skinId} has no ledge of its own`).toHaveLength(1);
@@ -144,6 +144,15 @@ describe('range dummy spots', () => {
         const dist = (x: number) => Math.abs(x - RANGE_SPAWN.x);
         const farthestCover = Math.max(...RANGE_COVER.map(([, x]) => dist(x)));
         expect(Math.min(...DUMMY_SPOTS.map(s => dist(s.pos.x)))).toBeGreaterThan(farthestCover);
+    });
+});
+
+describe('range wide ledge', () => {
+    it('hangs clear of the walls, for bodies to land on (the lines of sight above cover it too)', () => {
+        const wide = LEDGES.filter(p => p.w >= 200);
+        expect(wide).toHaveLength(1);
+        expect(inside(wide[0], INTERIOR)).toBe(true);
+        expect(wide[0]).toMatchObject({ x: 330, y: 430, w: 240, h: 30 });
     });
 });
 
