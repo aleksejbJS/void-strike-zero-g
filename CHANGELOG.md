@@ -1,5 +1,22 @@
 # Void Strike: Zero-G - Changelog
 
+## Version 0.5.12 (2026-12-31)
+
+New combat sound with direction and distance. Weapon balance, physics and match timing are unchanged.
+
+### 🔊 Combat sound
+- Own sounds for all nine weapons. The machine gun alternates two reports and drops brass; the chainsaw and flamethrower are continuous loops that follow the shooter
+- New reload, pickup, explosion and impact sounds: stone, body, robot metal, and wood, metal and glass cover
+- Stereo direction, distance loss, a short travel delay and muffling behind platforms, all from the listener's fighter. Shots and explosions get two quiet reflections in Tunnels
+- A limiter keeps an eight-player fight from clipping, and at most 48 sounds play at once
+- Muting, leaving a match and restarting a round stop playing sounds at once
+- Listen: `art/sound/Spatial-combat.mp3`. Spec: `docs/plans/2026-12-31-combat-sound-spec.md`
+
+### 🔧 Under the hood
+- `src/game/sound`: one local sound bank (1.6 MB), loaded when a match starts. If it fails to load, the old synthesized effects play
+- SOUND events carry optional `x`, `y` and `emitter`. Sounds from a host on an older version play in the centre
+- `physics.ts` and `combat.ts` are split into `playerTick`, `projectileTick`, `roundTick` and `damage`, with no intended gameplay change
+
 ## Version 0.5.11 (2026-12-28)
 
 Helmets and visors reach the 3D fighters. Physics, hit zones, unlock levels, saves and network messages are unchanged.
