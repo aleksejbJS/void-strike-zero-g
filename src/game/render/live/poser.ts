@@ -1,9 +1,12 @@
-// Poses a fighter's skeleton for one frame: the stance clip, then the stride and the aim. No drawing.
+// Poses a fighter's skeleton for one frame: the stance clip, then the stride and the aim, or the fall of its corpse. No drawing.
 
 import { AnimationMixer, LoopOnce } from 'three';
 import type { AnimationClip, Object3D } from 'three';
 import type { FighterFrame } from '../fighter/fighterView';
+import type { Joints } from '../../systems/ragdoll/lastPose';
 import { aim } from './aim';
+import { poseCorpseRig } from './corpseRig';
+import { rigJoints } from './joints';
 import { collectBones } from './rig';
 import { stanceAt, stride } from './stride';
 
@@ -33,14 +36,21 @@ export function createPoser(scene: Object3D, clip: AnimationClip) {
         }
         scene.updateMatrixWorld(true);
     }
+    function pose(f: FighterFrame, frame: number): Basis {
+        sample(frame);
+        const basis = stanceAt(frame);
+        stride(rig, f, frame);
+        aim(rig, f, basis);
+        return basis;
+    }
     return {
         rig,
         sample,
-        pose(f: FighterFrame, frame: number): Basis {
-            sample(frame);
-            const basis = stanceAt(frame);
-            stride(rig, f, frame);
-            aim(rig, f, basis);
+        pose,
+        /** The pose of a corpse: the last living one (`f`, `frame`) with every bone turned onto the corpse's points. */
+        corpse(f: FighterFrame, frame: number, target: Joints): Basis {
+            const basis = pose(f, frame);
+            poseCorpseRig(rig, target, () => rigJoints(rig, f, basis));
             return basis;
         },
         dispose() {
