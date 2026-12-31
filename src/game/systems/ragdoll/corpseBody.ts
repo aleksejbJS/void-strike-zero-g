@@ -42,6 +42,8 @@ export interface Corpse {
     /** Id of the lit fuel tank on its back: it burns until the TANK_BLAST with this id tears it apart. */
     tankId?: string;
     team?: Team;
+    /** How fast its time runs (corpseTempo.ts); 1 when not set. */
+    tempo?: number;
     /** Joints shown bent the wrong way at death: not held to their hinge until they first bend the right way. */
     slack?: Set<CorpsePointId>;
     /** How the fighter was last drawn (see lastPose.ts); the simulation only carries it. */

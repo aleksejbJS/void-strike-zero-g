@@ -7,6 +7,7 @@ import { Corpse, CorpseLink, CorpsePoint, CorpsePointId } from './corpseBody';
 import { collideCorpsePoint, creepCorpsePoint, nearestCorpseContact } from './corpseContact';
 import { activeHinges, bendHinges } from './corpseHinge';
 import { corpseContactRadii } from './corpseRadii';
+import { tickShare } from './corpseTempo';
 
 /**
  * Corpse gravity in units per tick²: the rate living fighters really fall at. GRAVITY is added each tick
@@ -30,9 +31,9 @@ export const MAX_SPEED = 9;
  * only propped up a little by its links, not thrown: it rests, so drop that rise. Without this a
  * lying body keeps a small false speed and never reads as at rest.
  */
-const settle = (p: CorpsePoint): void => {
+const settle = (p: CorpsePoint, gravity: number): void => {
     const vy = p.y - p.py;
-    if (vy < 0 && vy > -CORPSE_GRAVITY) p.py = p.y;
+    if (vy < 0 && vy > -gravity) p.py = p.y;
 };
 
 /**
@@ -81,13 +82,15 @@ export const stepCorpseAmong = (c: Corpse, platforms: Platform[]): void => {
     // contact; skipping it during link relaxation would let a resting joint keep sinking.
     const stuck = points.map(p => platforms.find(r => nearestCorpseContact(p, r) !== null));
     const from = points.map(p => ({ x: p.x, y: p.y }));
+    // Between ticks a point's velocity is per tick of the body's own time; within one it is what the point really moves
+    const share = tickShare(c), gravity = CORPSE_GRAVITY * share * share, keep = DAMPING ** share;
     points.forEach((p, i) => {
         if (radii || p.supported !== undefined) p.supported = false;
-        let vx = (p.x - p.px) * DAMPING, vy = (p.y - p.py) * DAMPING;
+        let vx = (p.x - p.px) * keep, vy = (p.y - p.py) * keep;
         const speed = Math.hypot(vx, vy);
         if (speed > MAX_SPEED) { vx *= MAX_SPEED / speed; vy *= MAX_SPEED / speed; }
         p.px = p.x; p.py = p.y;
-        p.x += vx; p.y += vy + CORPSE_GRAVITY;
+        p.x += vx * share; p.y += vy * share + gravity;
         const embedded = stuck[i];
         if (embedded) creepCorpsePoint(p, embedded, radii?.[ids[i]] ?? 0);
     });
@@ -105,7 +108,8 @@ export const stepCorpseAmong = (c: Corpse, platforms: Platform[]): void => {
             }
         });
     }
-    for (const p of landed) settle(p);
+    for (const p of landed) settle(p, gravity);
+    if (share !== 1) for (const p of points) { p.px = p.x - (p.x - p.px) / share; p.py = p.y - (p.y - p.py) / share; }
     c.age++;
 };
 

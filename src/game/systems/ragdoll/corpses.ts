@@ -63,6 +63,7 @@ export const addCorpse = (state: GameState, e: DeathEvent): Corpse => {
     const oneLeg = typeof e.oneLeg === 'boolean' ? e.oneLeg : undefined;
     const corpse = createCorpse({ ...e, kind: isDeathKind(e.kind) ? e.kind : 'fall', weapon: knownWeapon(e.weapon), oneLeg });
     if (TEAMS.has(e.team)) corpse.team = e.team;
+    corpse.tempo = state.range?.bodyTempo;
     const shift = seedPose(state, corpse, e);
     if (typeof e.victim === 'string') forgetPose(state, e.victim);
     // The hit moves along with the body, or a runner drawn behind the bullet would fall toward the shooter
@@ -78,6 +79,7 @@ export const addCorpse = (state: GameState, e: DeathEvent): Corpse => {
 export const addLimb = (state: GameState, e: LimbEvent): Corpse => {
     const leg = createCorpse({ x: e.x, y: e.y, facing: e.facing, kind: 'gib', parts: e.parts });
     leg.only = 'leg-back';
+    leg.tempo = state.range?.bodyTempo;
     launchLimb(leg, e.from, e.vel ?? STILL);
     state.corpses.push(leg);
     return leg;

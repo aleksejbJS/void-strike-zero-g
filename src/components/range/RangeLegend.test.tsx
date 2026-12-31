@@ -12,7 +12,7 @@ describe('RangeLegend', () => {
         expect(lines()).toEqual([
             '1–9 weapons',
             'C stance: stand',
-            'M motion: still',
+            'M motion: still', 'B body speed: 100%',
             'K armour: off',
             'H hit zones: off',
             'R reset',
