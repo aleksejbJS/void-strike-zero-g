@@ -78,7 +78,7 @@ export const updatePlayerVisual = (
 
     const frame = animator.frame(p, aimOf(p, camera, mouse, screenW, screenH, isLocal), now, textures, game);
     const offscreen = Math.abs(p.pos.x - camera.x) > screenW / 2 + 110 || Math.abs(p.pos.y - camera.y) > screenH / 2 + 120;
-    view.root.visible = !drawCombatant(c, frame, now, p.team, offscreen);
+    view.root.visible = !drawCombatant(c, frame, now, p, game, offscreen);
     if (view.root.visible) {
         drawFighter(view, frame);
         applyFlip(view, frame.flipAngle ?? 0, frame.hop ?? 0);

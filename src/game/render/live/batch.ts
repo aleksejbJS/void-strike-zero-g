@@ -78,7 +78,7 @@ export function createBatch() {
             renderer.setViewport(slot.x, slot.y, w, h);
             renderer.setScissor(slot.x, slot.y, w, h);
             renderer.render(model.scene, camera);
-            return { texture: slot.texture, nozzle: basis.nozzle, carried };
+            return { texture: slot.texture, nozzle: basis.nozzle, joints: basis.joints, step: step.frame, carried };
         },
         finish() {
             if (!disposed && next) atlas.source.update();

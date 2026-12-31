@@ -2,7 +2,10 @@ import type { Container } from 'pixi.js';
 import type { createBatch } from './batch';
 import { isBodyId } from '../../build/bodyTypes';
 import type { FighterFrame } from '../fighter/fighterView';
-import type { Team } from '../../../types';
+import type { Entity, GameState } from '../../../types';
+import { rememberPose } from '../../systems/ragdoll/lastPose';
+import { shownJoints } from './joints';
+import type { ShownFighter } from './joints';
 import { showCombatSprite, hideCombatSprite } from './sprite';
 
 export type CombatBatch = ReturnType<typeof createBatch>;
@@ -36,7 +39,8 @@ export function beginCombatFrame(layer: Container) {
     return batch;
 }
 
-export function drawCombatant(c: Container, f: FighterFrame, now: number, team: Team, offscreen: boolean) {
+/** Draws fighter `p` of `game` in 3D and remembers the pose for its corpse; false: it has to be drawn illustrated. */
+export function drawCombatant(c: Container, f: FighterFrame, now: number, p: Entity, game: GameState, offscreen: boolean) {
     if (!c.parent) return false;
     const batch = layers.get(c.parent);
     const id = f.look.build.body;
@@ -46,9 +50,12 @@ export function drawCombatant(c: Container, f: FighterFrame, now: number, team: 
     }
     if (batch && isBodyId(id)) {
         try {
-            const image = batch.draw(c, id, f, now, team);
+            const image = batch.draw(c, id, f, now, p.team);
             if (image) {
                 showCombatSprite(c, image.texture, image.carried, image.nozzle);
+                const shown: ShownFighter = { frame: image.carried, step: image.step, team: p.team };
+                const facing = f.facing < 0 ? -1 : 1;
+                rememberPose(game, p.id, { joints: shownJoints(image.joints, image.carried), feet: { ...p.pos }, facing, at: now, shown });
                 return true;
             }
         } catch (error) {
