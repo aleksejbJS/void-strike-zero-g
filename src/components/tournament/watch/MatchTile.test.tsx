@@ -11,7 +11,8 @@ import { WATCH_ANSWER_TIMEOUT_MS } from './MatchTile';
 // Pixi needs WebGL and PeerJS needs a broker: the tile gets a fake view and a fake host link
 vi.mock('../../../game/render/matchView/matchView', () => ({ createMatchView: vi.fn() }));
 vi.mock('../../../game/net/peerSocket', async () => ({ PeerSocket: (await import('./fakePeerSocket')).FakePeerSocket }));
-vi.mock('../../../game/systems/audio', async importOriginal => ({ ...(await importOriginal<object>()), playSound: vi.fn() }));
+vi.mock('../../../game/systems/audio', async importOriginal => ({ ...(await importOriginal<object>()),
+    playSound: vi.fn(), initAudio: vi.fn(async () => undefined), muteEffects: vi.fn() }));
 
 let view: ReturnType<typeof fakeView>;
 

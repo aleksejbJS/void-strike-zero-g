@@ -3,9 +3,7 @@
 
 import type { GameState, KillMessage } from '../../types';
 import { gameEvents } from '../systems/events';
-import { playSound } from '../systems/audio';
-import { playCoverSoundEvent } from '../systems/coverAudio';
-import { playFlameSoundEvent } from '../systems/flameAudio';
+import { playWorldSound } from '../sound/route';
 import { applyEffectEvent } from '../systems/effects';
 import { addShake, explosionShake } from '../render/screenShake';
 import { nextId } from '../utils/id';
@@ -34,9 +32,7 @@ export const connectGameEvents = (deps: EventBridgeDeps): (() => void) => gameEv
             time: Date.now(),
         });
     } else if (event.type === 'SOUND') {
-        if (event.sound === 'cover') playCoverSoundEvent(event.subtype, deps.muted());
-        else if (event.sound === 'flame') playFlameSoundEvent(event.subtype, deps.muted());
-        else playSound(event.sound as Parameters<typeof playSound>[0], event.subtype as Parameters<typeof playSound>[1], deps.muted());
+        if (!deps.muted()) playWorldSound(event, deps.state(), deps.localId());
     } else if (event.type === 'FLAG') {
         deps.onFlag({ id: nextId('fb_'), kind: event.kind, action: event.action, team: event.team });
     } else {

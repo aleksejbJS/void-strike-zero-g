@@ -127,6 +127,6 @@ describe('flame stream through fireWeapon', () => {
         const { state, shooter } = arena();
         fireWeapon(state, shooter, aim);
         const sounds = events.filter(e => e.type === 'SOUND');
-        expect(sounds).toEqual([{ type: 'SOUND', sound: 'flame', subtype: 'spray' }]);
+        expect(sounds).toEqual([{ type: 'SOUND', sound: 'flame', subtype: 'spray', x: 0, y: -50, emitter: shooter.id }]);
     });
 });

@@ -67,7 +67,7 @@ describe('rollTankIgnition', () => {
         rollTankIgnition(carrier(), 'foe', hit(WeaponType.PLASMA_GUN), NOW, () => 0.99);
         expect(events).toEqual([]);
         rollTankIgnition(carrier(), 'foe', hit(WeaponType.PLASMA_GUN), NOW, () => 0.01);
-        expect(events).toEqual([{ type: 'SOUND', sound: 'flame', subtype: 'ignite' }]);
+        expect(events).toEqual([{ type: 'SOUND', sound: 'flame', subtype: 'ignite', x: 0, y: -40 }]);
     });
 
     it('never lights the tank of a fighter who only carries a flamethrower in the inventory', () => {

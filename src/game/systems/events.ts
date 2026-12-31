@@ -15,7 +15,7 @@ export type CoverAction = 'hit' | 'break' | 'restore';
 
 export type GameEvent =
     | { type: 'KILL'; killer: string; killerColor: string; weapon: string; victim: string; victimColor: string }
-    | { type: 'SOUND'; sound: string; subtype?: string }
+    | { type: 'SOUND'; sound: string; subtype?: string; x?: number; y?: number; emitter?: string }
     | { type: 'FLOAT_TEXT'; x: number; y: number; text: string; color: string }
     // Cosmetic effects at a position — see effects.ts
     // `size`: explosion scale (1 = a rocket); other effects ignore it

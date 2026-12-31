@@ -21,6 +21,8 @@ import type { TouchSticksState } from '../game/input/touchSticks';
 import { RangeLoop } from '../game/range/rangeLoop';
 import type { RangeState } from '../game/range/rangeState';
 import { makeInitialState } from '../game/session/initialState';
+import { muteEffects } from '../game/systems/audio';
+import { stopCombat } from '../game/sound/mixer';
 import { GameSession } from '../game/session/gameSession';
 
 export default function GameCanvas() {
@@ -50,6 +52,8 @@ export default function GameCanvas() {
 
     useEffect(() => {
         isMutedRef.current = state.isMuted;
+        muteEffects(state.isMuted);
+        if (state.isMuted) stopCombat();
     }, [state.isMuted]);
 
     useEffect(() => {

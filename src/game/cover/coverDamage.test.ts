@@ -25,7 +25,7 @@ describe('damageCover', () => {
         expect(c.returnsAt).toBeUndefined();
         expect(events).toEqual([
             { type: 'COVER', action: 'hit', kind: 'wood', x: 500, y: 377 }, // the middle of the piece
-            { type: 'SOUND', sound: 'cover', subtype: 'wood:hit' },
+            { type: 'SOUND', sound: 'cover', subtype: 'wood:hit', x: 500, y: 377 },
         ]);
     });
 
@@ -37,7 +37,7 @@ describe('damageCover', () => {
         expect(c.returnsAt).toBe(NOW + COVER_RETURN_MS);
         expect(events).toEqual([
             { type: 'COVER', action: 'break', kind: 'wood', x: 500, y: 377 },
-            { type: 'SOUND', sound: 'cover', subtype: 'wood:break' },
+            { type: 'SOUND', sound: 'cover', subtype: 'wood:break', x: 500, y: 377 },
         ]);
     });
 

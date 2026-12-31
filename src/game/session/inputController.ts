@@ -120,6 +120,7 @@ export const attachInput = (o: InputOptions): InputController => {
     // Mouse wheel cycles through the weapon slots (down = next)
     const detachWheel = attachWheelWeapon(window, { getLoadout: o.loadout, select: index => o.selectWeapon(index) });
 
+    if (o.mobile) window.addEventListener('touchend', unlockAudio);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('mousemove', onMouseMove);
@@ -132,6 +133,7 @@ export const attachInput = (o: InputOptions): InputController => {
     return {
         jumpLatch: jumpTap,
         dispose: () => {
+            window.removeEventListener('touchend', unlockAudio);
             window.removeEventListener('keydown', onKeyDown);
             window.removeEventListener('keyup', onKeyUp);
             window.removeEventListener('mousemove', onMouseMove);
