@@ -44,7 +44,7 @@ export const emitDeath = (e: Entity, kind: DeathKind = 'fall', from?: Vector2, b
 export const deathEvent = (e: Entity, kind: DeathKind = 'fall', from?: Vector2, blast = false, tank?: string): DeathEvent => ({
     type: 'DEATH', x: e.pos.x, y: e.pos.y, color: e.color, height: e.height,
     kind, from: from && { ...from }, vel: { ...e.vel }, facing: e.facingRight ? 1 : -1, weapon: e.weapon.type, blast,
-    oneLeg: !!e.wound, parts: ragdollColors(e), ...(tank !== undefined && { tank }),
+    victim: e.id, team: e.team, jet: !!e.jetpackOn, oneLeg: !!e.wound, parts: ragdollColors(e), ...(tank !== undefined && { tank }),
 });
 
 /** The colours (and build) of the body parts that fly off a fighter: its corpse and its torn-off leg. */

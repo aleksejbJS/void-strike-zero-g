@@ -2,11 +2,11 @@
 // Pure data, no drawing. Built from the idle pose of the fighter rig, so a fresh corpse matches
 // the fighter it replaces. Stepped by corpseStep.ts; launched and drawn elsewhere.
 
-import { Vector2, WeaponType } from '../../../types';
+import { Team, Vector2, WeaponType } from '../../../types';
 import type { DeathEvent, RagdollColors } from '../events';
 import type { DeathKind } from '../deathKind';
 import type { CorpsePiece } from '../../render/ragdoll/corpsePose';
-import { RIG_SCALE, solvePose, upperPoint } from '../../render/fighter/fighterPose';
+import { FighterState, RIG_SCALE, solvePose, upperPoint } from '../../render/fighter/fighterPose';
 import { gripPoints } from '../../render/fighter/weaponGrips';
 import { nextId } from '../../utils/id';
 import type { BodyId } from '../../build/bodyTypes';
@@ -41,6 +41,11 @@ export interface Corpse {
     oneLeg?: boolean;
     /** Id of the lit fuel tank on its back: it burns until the TANK_BLAST with this id tears it apart. */
     tankId?: string;
+    team?: Team;
+    /** Joints shown bent the wrong way at death: not held to their hinge until they first bend the right way. */
+    slack?: Set<CorpsePointId>;
+    /** How the fighter was last drawn (see lastPose.ts); the simulation only carries it. */
+    shown?: unknown;
 }
 
 /** What a corpse is made from: where and how a body stood, and what it looked like. A DEATH event has all of it. */
@@ -80,10 +85,10 @@ const LIMITS: [CorpsePointId, CorpsePointId, number][] = [
     ['head', 'hip', 0.9],
 ];
 
-/** Joint positions of the standing fighter in rig space (feet on y = 0, facing right, y down). */
-const standingRig = (weapon: WeaponType | undefined, body?: BodyId): Record<CorpsePointId, Vector2> => {
+/** Joint positions of a fighter in rig space (feet on y = 0, facing right, y down), standing unless `state` says otherwise. */
+export const rigPointsOf = (weapon: WeaponType | undefined, body?: BodyId, state: FighterState = 'idle'): Record<CorpsePointId, Vector2> => {
     const grip = gripPoints(weapon ?? WeaponType.MACHINE_GUN, GUN_ASPECT);
-    const pose = solvePose({ state: 'idle', aim: 0, t: 0, phase: 0, moveDir: 1, recoil: 0, grip, body });
+    const pose = solvePose({ state, aim: 0, t: 0, phase: 0, moveDir: 1, recoil: 0, grip, body });
     const along = { x: Math.cos(pose.gunAngle), y: Math.sin(pose.gunAngle) };
     return {
         hip: pose.hip,
@@ -106,7 +111,7 @@ export const createCorpse = (e: CorpseSeed): Corpse => {
     // Older hosts may send a DEATH event without `facing`
     const facing: 1 | -1 = e.facing === -1 ? -1 : 1;
     const kind: DeathKind = e.kind ?? 'fall';
-    const rig = standingRig(e.weapon, e.parts?.build?.body);
+    const rig = rigPointsOf(e.weapon, e.parts?.build?.body);
     const points = {} as Record<CorpsePointId, CorpsePoint>;
     for (const id of Object.keys(rig) as CorpsePointId[]) {
         const x = e.x + facing * RIG_SCALE * rig[id].x;

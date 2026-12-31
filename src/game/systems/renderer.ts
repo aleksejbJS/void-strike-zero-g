@@ -16,7 +16,7 @@ import { firstPelletPerOwner } from '../render/projectiles/projectileMemory';
 import { createParticles } from './effectSpawn';
 import { hudHealth } from './hudHealth';
 import { createGroundFlagVisual, updateGroundFlagVisual } from '../render/flag/groundFlagView';
-import { syncCorpseViews } from '../render/ragdoll/corpseView';
+import { syncCorpseViews } from '../render/ragdoll/syncCorpses';
 import { toView, Viewport } from '../render/viewport';
 import { reloadProgress } from './reload';
 
@@ -453,7 +453,7 @@ export const syncVisuals = (view: Viewport, world: Container, gameLayer: Contain
     });
 
     // Corpses: one view per lying corpse, behind the living fighters (cache.corpses is made on first use)
-    syncCorpseViews(gameLayer, state.corpses, cache, cache.textures);
+    syncCorpseViews(gameLayer, state.corpses, cache, cache.textures, { players: state.players, camera: state.camera, w: view.w, h: view.h });
 
     // Players
     const activePlayerIds = new Set(state.players.map(p => p.id));

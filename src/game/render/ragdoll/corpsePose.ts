@@ -46,7 +46,7 @@ const DOWN = Math.PI;
 type RigPoints = Record<CorpsePointId, Vector2>;
 
 /** Every point in rig space around the hip: x mirrored for a corpse facing left, divided by RIG_SCALE. */
-const rigPoints = (c: Corpse): RigPoints => {
+export const rigPoints = (c: Corpse): RigPoints => {
     const hip = c.points.hip;
     const out = {} as RigPoints;
     for (const id of Object.keys(c.points) as CorpsePointId[]) {

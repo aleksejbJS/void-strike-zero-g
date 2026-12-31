@@ -124,7 +124,9 @@ export class MatterPhysicsEngine {
             // Rounded corners: a sharp corner caught the seam between two flush blocks (a jetpack
             // flight along a ceiling lost all its speed there). 2 is enough, 3 leaves a margin.
             chamfer: { radius: PLAYER_CORNER_RADIUS },
-            label: 'player'
+            label: 'player',
+            // Range dummies run through each other: five of them share one lane
+            ...(player.dummy && { collisionFilter: { group: -1 } })
         });
 
         this.bodies.set(player.id, body);

@@ -7,7 +7,7 @@ import { liftOutOfCover } from '../cover/coverSpawn';
 import { restoreAllCover } from '../cover/coverTick';
 import { extinguish } from '../systems/burning';
 import { clearMarks } from '../systems/marks';
-import { DUMMY_SPOTS } from './rangeMap';
+import { faceDummy, motionSpot } from './rangeMotion';
 import type { RangeState } from './rangeState';
 
 /** The armour a dummy has when it is set or comes back: full when the K toggle is on, none otherwise. */
@@ -15,12 +15,14 @@ export const dummyArmor = (d: Entity, range: RangeState | undefined): number => 
 
 /** Stands `d` up alive on a fresh copy of its own spot: full health, armour by the toggle, still, no wound or fire. */
 export const reviveDummy = (state: GameState, d: Entity, _now: number): void => {
-    const spot = DUMMY_SPOTS.find(s => s.skinId === d.skinId);
-    if (!spot) throw new Error(`Range dummy has no spot: ${d.id}`);
+    const spot = motionSpot(d.skinId, state.range?.motion ?? 'still');
     d.dead = false;
     d.respawnTimer = 0;
-    d.pos = { ...spot.pos };
+    d.pos = spot;
     d.vel = { x: 0, y: 0 };
+    d.airJump = 0;
+    d.jumpRise = 0;
+    faceDummy(d, false); // looking back along the range, at the spawn
     d.health = d.maxHealth;
     d.armor = dummyArmor(d, state.range);
     d.wound = undefined;

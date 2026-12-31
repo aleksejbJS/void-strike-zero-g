@@ -11,7 +11,8 @@ import { IDLE_PARTS } from '../fighter/parts/partMotionFrame';
 import { createFighterView, drawFighter, FighterView } from '../fighter/fighterView';
 import { heldWeaponKey } from '../fighter/fighterAnimator';
 import { TANK_COLOR } from '../fighter/fuelTankBack';
-import { createCorpseView, CorpseView, destroyCorpseView, syncCorpseViews, updateCorpseView } from './corpseView';
+import { createCorpseView, CorpseView, destroyCorpseView, updateCorpseView } from './corpseView';
+import { syncCorpseViews } from './syncCorpses';
 
 // jsdom has no 2D canvas to bake the glow texture; nothing here depends on it
 vi.mock('../effects/glowTextures', () => ({ glowTexture: () => Texture.WHITE, stripTexture: () => Texture.WHITE }));

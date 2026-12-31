@@ -13,6 +13,7 @@ export const RangeLegend: React.FC<{ range: RangeState }> = ({ range }) => (
         <ul aria-label="Test range keys" className="m-0 list-none p-0">
             <li>1–9 weapons</li>
             <li>{`C stance: ${range.stance}`}</li>
+            <li>{`M motion: ${range.motion}`}</li>
             <li>{`K armour: ${onOff(range.armored)}`}</li>
             <li>{`H hit zones: ${onOff(range.showHitZones)}`}</li>
             <li>R reset</li>

@@ -1,11 +1,9 @@
 import {
-    AnimationMixer,
     MeshStandardMaterial,
     ShaderMaterial,
     SkinnedMesh,
     Object3D,
     Float32BufferAttribute,
-    LoopOnce,
     Texture,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -17,9 +15,11 @@ import { assetUrl } from '../../../assetUrl';
 import { Team } from '../../../types';
 import type { BodyId } from '../../build/bodyTypes';
 import type { FighterFrame } from '../fighter/fighterView';
-import { axis, collectBones, point } from './rig';
-import { aim } from './aim';
-import { stanceAt, stride } from './stride';
+import type { Joints } from '../../systems/ragdoll/lastPose';
+import { axis, point } from './rig';
+import { createPoser } from './poser';
+import { jointReader, rigJoints } from './joints';
+import type { ShownFighter } from './joints';
 
 export const combatAsset = (id: BodyId) =>
     assetUrl('assets/combat/' + (id === 'human-female' ? 'female' : id) + '.glb');
@@ -47,9 +47,8 @@ function markLeg(mesh: SkinnedMesh) {
 
 export async function loadModel(id: BodyId, mode: 'fitting' | 'combat' = 'fitting') {
     const { scene, animations } = await new GLTFLoader().loadAsync(combatAsset(id));
-    const rig = collectBones(scene);
-    const mixer = new AnimationMixer(scene);
-    const action = mixer.clipAction(animations[0]).setLoop(LoopOnce, 1).play();
+    const poser = createPoser(scene, animations[0]);
+    const { rig } = poser;
     const finish = createFinish(id);
     const stock: SkinnedMesh[] = [];
     const originals: { mesh: SkinnedMesh; slot: string }[] = [];
@@ -94,40 +93,17 @@ export async function loadModel(id: BodyId, mode: 'fitting' | 'combat' = 'fittin
             mesh.visible = base;
         });
     }
-    // Sequential draws share the mesh buffers. Restore local transforms even when two
-    // fighters sample exactly the same time and the mixer skips constant tracks.
-    const saved = Object.values(rig).map(b => ({
-        b,
-        p: b.position.clone(),
-        q: b.quaternion.clone(),
-    }));
-    function sample(frame: number) {
-        for (const { b, p, q } of saved) {
-            b.position.copy(p);
-            b.quaternion.copy(q);
-        }
-        action.paused = false;
-        mixer.setTime((frame - 1) / 30);
-        for (const { b, p, q } of saved) {
-            p.copy(b.position);
-            q.copy(b.quaternion);
-        }
-        scene.updateMatrixWorld(true);
-    }
     return {
         scene,
         head: rig.Head,
         mount: equipment.mount,
         preview(look: FighterLook, t: number, packOnly = false) {
-            sample(7 + 5 * Math.sin(t * 1.6));
+            poser.sample(7 + 5 * Math.sin(t * 1.6));
             for (const mesh of body) mesh.visible = !packOnly;
             wear(look, Team.NONE, !packOnly, 0, false, packOnly);
         },
         pose(f: FighterFrame, frame: number, team: Team) {
-            sample(frame);
-            const basis = stanceAt(frame);
-            stride(rig, f, frame);
-            aim(rig, f, basis);
+            const basis = poser.pose(f, frame);
             wear(f.look, team, false, f.hitFlash, f.oneLeg);
             const nozzle = point(rig.Pack).addScaledVector(axis(rig.Pack), exhaust[id]);
             return {
@@ -135,11 +111,18 @@ export async function loadModel(id: BodyId, mode: 'fitting' | 'combat' = 'fittin
                 nozzle: { x: basis.origin + nozzle.x * basis.scale, y: -nozzle.y * basis.scale },
             };
         },
+        /** The joints of a fighter shown before: poses it again (see lastPose.ts). */
+        joints: ({ frame: f, step }: ShownFighter) => rigJoints(rig, f, poser.pose(f, step)),
+        /** Poses a dead fighter: as it was last shown, with every bone turned onto `target` (see corpseRig.ts). */
+        corpse({ frame: f, step, team }: ShownFighter, target: Joints) {
+            const basis = poser.corpse(f, step, target);
+            wear(f.look, team, false, 0, f.oneLeg);
+            return { ...basis, hip: jointReader(rig, basis)('hip') };
+        },
         dispose() {
             headgear.dispose();
             equipment.dispose();
-            mixer.stopAllAction();
-            mixer.uncacheRoot(scene);
+            poser.dispose();
             for (const mesh of meshes) {
                 mesh.geometry.dispose();
                 (mesh.material as ShaderMaterial).dispose();

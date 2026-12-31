@@ -4,7 +4,7 @@ import { createRangeState, nextStance, DUMMY_RETURN_MS, DummyStance } from './ra
 describe('range state', () => {
     it('starts with a standing, unarmored dummy and nothing pending', () => {
         expect(createRangeState()).toEqual({
-            stance: 'stand', armored: false, showHitZones: false, resetRequested: false, diedAt: {},
+            stance: 'stand', motion: 'still', armored: false, showHitZones: false, resetRequested: false, diedAt: {},
         });
     });
 

@@ -15,6 +15,7 @@ import { spawnShieldAlpha } from './spawnShieldBlink';
 import { drawTankWarning, placeTankHalo } from './tankWarning';
 import { glowTexture } from './effects/glowTextures';
 import { drawCombatant } from './live/layer';
+import { isOffscreen } from './offscreen';
 
 // Height of the weapon above the feet, used to aim from the right spot on screen
 const AIM_HEIGHT = 49;
@@ -77,8 +78,8 @@ export const updatePlayerVisual = (
     c.position.set(p.pos.x, p.pos.y);
 
     const frame = animator.frame(p, aimOf(p, camera, mouse, screenW, screenH, isLocal), now, textures, game);
-    const offscreen = Math.abs(p.pos.x - camera.x) > screenW / 2 + 110 || Math.abs(p.pos.y - camera.y) > screenH / 2 + 120;
-    view.root.visible = !drawCombatant(c, frame, now, p.team, offscreen);
+    const offscreen = isOffscreen(p.pos, camera, screenW, screenH);
+    view.root.visible = !drawCombatant(c, frame, now, p, game, offscreen);
     if (view.root.visible) {
         drawFighter(view, frame);
         applyFlip(view, frame.flipAngle ?? 0, frame.hop ?? 0);

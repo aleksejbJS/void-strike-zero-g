@@ -1,5 +1,5 @@
 // A corpse on screen: a whole body drawn as the fighter in its lying pose, or the torn pieces,
-// plus the dropped gun; fades out at the end of its life. One view per corpse in state.corpses.
+// plus the dropped gun; fades out at the end of its life. syncCorpses.ts keeps one view per corpse in state.corpses.
 
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { WeaponType } from '../../../types';
@@ -13,12 +13,15 @@ import { gripPoints } from '../fighter/weaponGrips';
 import { IDLE_PARTS } from '../fighter/parts/partMotionFrame';
 import { drawRagdollShape, lookOfCorpse } from '../ragdollView';
 import { cutLegsOf, piecesOf, poseFromCorpse } from './corpsePose';
+import type { RestWatch } from './corpseRest';
 import { drawLegsHalf } from './cutHalves';
+import { CorpseSprite, createCorpseSprite } from '../live/corpseSprite';
 import { CorpseArt, createCorpseArt, updateCorpseArt } from '../characters/corpseArt';
 
-export interface CorpseView {
+export interface CorpseView extends RestWatch {
     root: Container;
-    fighter?: FighterView; // a whole body (fall, thrown)
+    live?: CorpseSprite;   // a whole body (fall, thrown) drawn by the 3D stage: syncCorpses.ts keeps its picture
+    fighter?: FighterView; // ...or illustrated
     illustrated?: CorpseArt; // torn pieces sampling the same source picture as the living fighter
     pieces?: Graphics[];   // a torn body (gib, cut), in the order of piecesOf
     gun: Sprite;
@@ -109,7 +112,18 @@ export const updateCorpseView = (v: CorpseView, c: Corpse): void => {
     placeGun(v.gun, c);
 };
 
-export const createCorpseView = (c: Corpse, textures: Textures): CorpseView => {
+/** Goes on as an illustrated body: the 3D stage failed or has no picture of it. */
+export const toIllustrated = (v: CorpseView, c: Corpse): void => {
+    v.live?.root.destroy({ children: true, context: true });
+    v.live = undefined;
+    v.drawnAt = undefined;
+    v.fighter = createFighterView();
+    v.root.addChild(v.fighter.root);
+    updateCorpseView(v, c);
+};
+
+/** `in3D`: a whole body whose picture the caller gets from the 3D stage. */
+export const createCorpseView = (c: Corpse, textures: Textures, in3D = false): CorpseView => {
     const root = new Container(); root.label = 'corpse';
     const gun = new Sprite(); gun.label = 'corpseGun';
     const picture = c.weapon ? textures[heldWeaponKey(c.weapon)] : undefined;
@@ -136,6 +150,10 @@ export const createCorpseView = (c: Corpse, textures: Textures): CorpseView => {
             view = { root, pieces, gun, head };
             if (c.kind === 'cut') view.legsLook = lookOfCorpse(c.colors);
         }
+    } else if (in3D) {
+        const live = createCorpseSprite();
+        root.addChild(live.root);
+        view = { root, live, gun };
     } else {
         const fighter = createFighterView();
         root.addChild(fighter.root);
@@ -148,25 +166,4 @@ export const createCorpseView = (c: Corpse, textures: Textures): CorpseView => {
 /** Destroy the view and everything drawn in it (Graphics contexts included, so nothing leaks). */
 export const destroyCorpseView = (v: CorpseView): void => {
     if (!v.root.destroyed) v.root.destroy({ children: true, context: true });
-};
-
-/**
- * One view per corpse in `corpses`, kept in `cache.corpses` (created here on first use): new corpses get a
- * view at the back of `layer`, behind the living fighters; views of removed corpses are destroyed.
- */
-export const syncCorpseViews = (layer: Container, corpses: Corpse[], cache: { corpses?: Map<string, CorpseView> }, textures: Textures): void => {
-    const views = (cache.corpses ??= new Map());
-    const lying = new Set(corpses.map(c => c.id));
-    for (const [id, v] of views) {
-        if (lying.has(id)) continue;
-        destroyCorpseView(v);
-        views.delete(id);
-    }
-    for (const c of corpses) {
-        const v = views.get(c.id);
-        if (v) { updateCorpseView(v, c); continue; }
-        const created = createCorpseView(c, textures);
-        layer.addChildAt(created.root, 0);
-        views.set(c.id, created);
-    }
 };

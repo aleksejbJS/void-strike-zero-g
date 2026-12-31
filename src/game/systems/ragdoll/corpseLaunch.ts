@@ -5,18 +5,10 @@
 import { PHYSICS_TICK_RATE } from '../../../constants';
 import { Vector2 } from '../../../types';
 import { Corpse, CorpsePoint, CorpsePointId } from './corpseBody';
-import { CORPSE_GRAVITY, MAX_SPEED } from './corpseStep';
+import { kick } from './corpseKick';
+import { MOCKUP_SCALE, MOCKUP_VELOCITY } from './corpseScale';
+import { MAX_SPEED } from './corpseStep';
 
-/** Mockup lengths (136 px fighter) → game units (72-unit fighter). */
-const MOCKUP_SCALE = 0.53;
-/** The mockup's gravity, px per 60 Hz frame². */
-const MOCKUP_GRAVITY = 0.42;
-/**
- * Mockup velocities (px per 60 Hz frame) → units per tick, keeping every throw's arc and spin in fighter
- * heights: corpse gravity is ~3.2× the mockup's in game units, so velocities scale by √3.2 more than
- * MOCKUP_SCALE / 2 and the throws play out ~1.8× faster than in the mockup.
- */
-export const MOCKUP_VELOCITY = MOCKUP_SCALE / 2 * Math.sqrt(CORPSE_GRAVITY / (MOCKUP_GRAVITY * MOCKUP_SCALE / 4));
 const S = MOCKUP_VELOCITY;
 /** Entity velocity is per 60 Hz frame (Matter's base step); corpse velocity is per tick. */
 const ENTITY_VEL_PER_TICK = 60 / PHYSICS_TICK_RATE;
@@ -24,6 +16,10 @@ const ENTITY_VEL_PER_TICK = 60 / PHYSICS_TICK_RATE;
 /** Fall: the hip slips toward the shooter and the knees straighten (backwards from the way the body faces). */
 const FALL_HIP = 1;
 const FALL_KNEE = 1;
+/** Shot in the back it falls on its face: the feet slip away behind it (the hip goes along with the chest)... */
+const FACE_DOWN_FEET = 4;
+/** ...and the chest may come this much closer to the knees than usual, or the body stays kneeling upright. */
+const FACE_DOWN_FOLD = 0.65;
 /** Thrown: the mockup's rocket blast (power 15, reach 260), 12 here: its power faded with the distance to the blast, ours only across the body. */
 const THROW_POWER = 12 * S;
 const THROW_REACH = 260 * MOCKUP_SCALE;
@@ -55,9 +51,6 @@ const UPPER_BODY: CorpsePointId[] = ['neck', 'head', 'shF', 'elF', 'haF', 'shB',
 const LOWER_BODY: CorpsePointId[] = ['hip', 'knF', 'knB'];
 
 const rnd = (min: number, max: number) => min + Math.random() * (max - min);
-
-/** Add a velocity (units per tick) to a verlet point. */
-export const kick = (p: CorpsePoint, vx: number, vy: number) => { p.px -= vx; p.py -= vy; };
 
 /** -1 or 1: the horizontal way from `from` to the hip; without `from`, backwards. */
 const awayX = (c: Corpse, from: Vector2 | undefined): 1 | -1 => {
@@ -104,7 +97,12 @@ const fall = (c: Corpse, from: Vector2 | undefined) => {
     const p = c.points;
     kick(p.head, away * 3.2 * S, -0.6 * S);
     kick(p.neck, away * 2.2 * S, -0.2 * S);
-    kick(p.hip, -away * FALL_HIP * S, 0);
+    const faceDown = away === c.facing;
+    kick(p.hip, (faceDown ? away : -away) * FALL_HIP * S, 0);
+    if (faceDown) {
+        for (const foot of [p.anF, p.anB]) kick(foot, -away * FACE_DOWN_FEET * S, 0);
+        for (const l of c.links) if (l.min && l.a === 'neck') l.len *= FACE_DOWN_FOLD;
+    }
     kick(p.knF, -c.facing * FALL_KNEE * S, 0);
     kick(p.knB, -c.facing * FALL_KNEE * 0.9 * S, 0);
     kick(p.haF, away * S, S);

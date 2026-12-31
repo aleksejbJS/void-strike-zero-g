@@ -46,7 +46,9 @@ export const tickRange = (state: GameState, localId: string, now: number): void 
     }
     refillLocal(state.players.find(p => p.id === localId));
     for (const d of state.players) {
-        if (d.dummy && d.dead) tickDeadDummy(state, range, d, now);
+        if (!d.dummy) continue;
+        d.jetpackFuel = d.maxFuel; // a flying dummy never runs dry
+        if (d.dead) tickDeadDummy(state, range, d, now);
     }
     syncArmor(state, range);
 };

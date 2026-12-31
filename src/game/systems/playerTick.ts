@@ -65,7 +65,7 @@ export const tickPlayers = (state: GameState, now: number, keys: PlayerInput['ke
                 emitFlag('hold', 'lost', p.team);
             }
         } else if (p.dummy) {
-            // A range dummy has no brain: it only holds the stance set on the range
+            // A range dummy has no brain: it moves and stands as set on the range
             controls = dummyControls(p, state.range);
             applyStance(p, controls);
         } else {

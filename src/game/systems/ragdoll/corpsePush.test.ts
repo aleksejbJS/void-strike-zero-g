@@ -37,7 +37,8 @@ describe('pushCorpses', () => {
         const kicks = Object.values(c.points).map((p, i) => ({ x: p.x - p.px, y: p.y - p.py, at: before[i] }));
         const nearest = kicks.reduce((a, k) => (Math.hypot(k.at.x - hip.x - 5, k.at.y - hip.y) < Math.hypot(a.at.x - hip.x - 5, a.at.y - hip.y) ? k : a));
         expect(Math.hypot(nearest.x, nearest.y)).toBeCloseTo(MAX_SPEED, 5);
-        expect(Math.min(...speeds)).toBeLessThan(MAX_SPEED / 2);
+        // Capping point by point would bring them all to the cap (how far apart they are depends on how the body lies)
+        expect(Math.min(...speeds)).toBeLessThan(MAX_SPEED * 0.8);
     });
 
     it('an explosion pushes a lying body', () => {

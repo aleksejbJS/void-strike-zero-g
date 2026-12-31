@@ -50,7 +50,8 @@ export const hingeBend = (c: Corpse, [a, b, d, way]: Hinge): number => {
  */
 export const bendHinges = (c: Corpse, hinges: readonly Hinge[]): void => {
     for (const hinge of hinges) {
-        if (hingeBend(c, hinge) >= 0) continue;
+        if (hingeBend(c, hinge) >= 0) { c.slack?.delete(hinge[1]); continue; }
+        if (c.slack?.has(hinge[1])) continue; // shown bent this way at death: loose until it first bends right
         const A = c.points[hinge[0]], B = c.points[hinge[1]], D = c.points[hinge[2]];
         const ex = D.x - A.x, ey = D.y - A.y;
         const span = ex * ex + ey * ey;
