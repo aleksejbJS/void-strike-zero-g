@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { GameMode } from '../../../types';
 import { createMockState } from '../../../test/mocks';
 import { createCorpse } from './corpseBody';
@@ -8,7 +8,7 @@ const joints = (): Joints => {
     const c = createCorpse({ x: 0, y: 0, facing: 1, kind: 'fall' });
     return Object.fromEntries(Object.entries(c.points).map(([id, p]) => [id, { x: p.x, y: p.y }])) as Joints;
 };
-const pose = (at: number): LastPose => ({ joints: joints(), feet: { x: 5, y: 6 }, facing: 1, at });
+const pose = (at: number): LastPose => ({ joints, feet: { x: 5, y: 6 }, facing: 1, at });
 
 describe('lastPose', () => {
     it('gives back the pose of that fighter in that game only', () => {
@@ -35,12 +35,11 @@ describe('lastPose', () => {
         expect(freshPose(game, 'a', 1000)).toBeUndefined();
     });
 
-    it('a pose with a broken joint is not remembered, and the older one is dropped', () => {
+    it('does not work out the joints of a living fighter', () => {
         const game = createMockState(GameMode.DEATHMATCH);
-        rememberPose(game, 'a', pose(1000));
-        const broken = pose(1008);
-        broken.joints.head.x = NaN;
-        rememberPose(game, 'a', broken);
-        expect(freshPose(game, 'a', 1008)).toBeUndefined();
+        const asked = vi.fn(joints);
+        rememberPose(game, 'a', { ...pose(1000), joints: asked });
+        freshPose(game, 'a', 1000);
+        expect(asked).not.toHaveBeenCalled();
     });
 });

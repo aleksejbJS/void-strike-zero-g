@@ -70,7 +70,7 @@ export function drawCombatant(c: Container, f: FighterFrame, now: number, p: Ent
                 showCombatSprite(c, image.texture, image.carried, image.nozzle);
                 const shown: ShownFighter = { frame: image.carried, step: image.step, team: p.team };
                 const facing = f.facing < 0 ? -1 : 1;
-                rememberPose(game, p.id, { joints: shownJoints(image.joints, image.carried), feet: { ...p.pos }, facing, at: now, shown });
+                rememberPose(game, p.id, { joints: () => shownJoints(image.joints(shown), image.carried), feet: { ...p.pos }, facing, at: now, shown });
                 return true;
             }
         } catch (error) {

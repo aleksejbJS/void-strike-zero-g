@@ -33,11 +33,14 @@ export const seedFromJoints = (c: Corpse, feet: Vector2, joints: Joints): void =
     c.slack = new Set(HINGES.filter(h => hingeBend(c, h) < 0).map(h => h[1]));
 };
 
-/** Seeds `c` with the pose its fighter was last shown in. */
-export const seedFromPose = (c: Corpse, pose: LastPose, died: Vector2): void => {
+/** Seeds `c` with the pose its fighter was last shown in; false (and `c` untouched) when that pose has a broken number. */
+export const seedFromPose = (c: Corpse, pose: LastPose, died: Vector2): boolean => {
+    const joints = pose.joints();
+    if (![pose.feet, ...Object.values(joints)].every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) return false;
     c.facing = pose.facing;
-    seedFromJoints(c, distance(pose.feet, died) <= MAX_LAG ? pose.feet : died, pose.joints);
+    seedFromJoints(c, distance(pose.feet, died) <= MAX_LAG ? pose.feet : died, joints);
     c.shown = pose.shown;
+    return true;
 };
 
 /** Seeds `c` with the stance a fighter of this height was in; a standing (or unknown) one is left as it is. */

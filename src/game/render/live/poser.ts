@@ -6,7 +6,7 @@ import type { FighterFrame } from '../fighter/fighterView';
 import type { Joints } from '../../systems/ragdoll/lastPose';
 import { aim } from './aim';
 import { poseCorpseRig } from './corpseRig';
-import { rigJoints } from './joints';
+import { jointReader } from './joints';
 import { collectBones } from './rig';
 import { stanceAt, stride } from './stride';
 
@@ -50,7 +50,7 @@ export function createPoser(scene: Object3D, clip: AnimationClip) {
         /** The pose of a corpse: the last living one (`f`, `frame`) with every bone turned onto the corpse's points. */
         corpse(f: FighterFrame, frame: number, target: Joints): Basis {
             const basis = pose(f, frame);
-            poseCorpseRig(rig, target, () => rigJoints(rig, f, basis));
+            poseCorpseRig(rig, target, jointReader(rig, basis));
             return basis;
         },
         dispose() {

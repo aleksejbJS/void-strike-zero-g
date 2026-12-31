@@ -28,8 +28,7 @@ const TEAMS: ReadonlySet<unknown> = new Set(Object.values(Team));
 const seedPose = (state: GameState, c: Corpse, e: DeathEvent) => {
     if (c.kind !== 'fall' && c.kind !== 'thrown') return;
     const shown = typeof e.victim === 'string' ? freshPose(state, e.victim, Date.now()) : undefined;
-    if (shown) seedFromPose(c, shown, e);
-    else seedFromStance(c, e.height, e, c.weapon, e.parts?.build?.body);
+    if (!shown || !seedFromPose(c, shown, e)) seedFromStance(c, e.height, e, c.weapon, e.parts?.build?.body);
 };
 
 /** Start the corpse's fade now (it keeps its usual fade length); one already fading is left alone. */

@@ -93,7 +93,7 @@ describe('drawCombatant remembers the pose', () => {
         const batch = {
             begin: vi.fn(), dispose: vi.fn(),
             draw: (_c: Container, _id: BodyId, f: FighterFrame) =>
-                (image ? { texture: Texture.WHITE, nozzle: { x: 0, y: 0 }, carried: f, joints, step: 7 } : undefined),
+                (image ? { texture: Texture.WHITE, nozzle: { x: 0, y: 0 }, carried: f, joints: () => joints, step: 7 } : undefined),
         } as unknown as CombatBatch;
         beginSharedCombatFrame(layer, batch);
         const f = frameFor('human');
@@ -106,7 +106,7 @@ describe('drawCombatant remembers the pose', () => {
         const { pose, f } = draw(true);
         expect(pose).toMatchObject({ feet: { x: 40, y: 90 }, facing: 1, at: NOW, shown: { step: 7, team: Team.RED } });
         expect((pose!.shown as { frame: FighterFrame }).frame).toBe(f);
-        expect(pose!.joints.hip.x).toBeCloseTo(RIG_SCALE);
+        expect(pose!.joints().hip.x).toBeCloseTo(RIG_SCALE);
     });
 
     it('is not remembered when it was not', () => {

@@ -18,7 +18,7 @@ import type { FighterFrame } from '../fighter/fighterView';
 import type { Joints } from '../../systems/ragdoll/lastPose';
 import { axis, point } from './rig';
 import { createPoser } from './poser';
-import { rigJoints } from './joints';
+import { jointReader, rigJoints } from './joints';
 import type { ShownFighter } from './joints';
 
 export const combatAsset = (id: BodyId) =>
@@ -108,15 +108,16 @@ export async function loadModel(id: BodyId, mode: 'fitting' | 'combat' = 'fittin
             const nozzle = point(rig.Pack).addScaledVector(axis(rig.Pack), exhaust[id]);
             return {
                 ...basis,
-                joints: rigJoints(rig, f, basis),
                 nozzle: { x: basis.origin + nozzle.x * basis.scale, y: -nozzle.y * basis.scale },
             };
         },
+        /** The joints of a fighter shown before: poses it again (see lastPose.ts). */
+        joints: ({ frame: f, step }: ShownFighter) => rigJoints(rig, f, poser.pose(f, step)),
         /** Poses a dead fighter: as it was last shown, with every bone turned onto `target` (see corpseRig.ts). */
         corpse({ frame: f, step, team }: ShownFighter, target: Joints) {
             const basis = poser.corpse(f, step, target);
             wear(f.look, team, false, 0, f.oneLeg);
-            return { ...basis, hip: rigJoints(rig, f, basis).hip };
+            return { ...basis, hip: jointReader(rig, basis)('hip') };
         },
         dispose() {
             headgear.dispose();

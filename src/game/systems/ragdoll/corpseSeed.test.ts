@@ -33,7 +33,7 @@ const turnedJoints = (angle: number): Joints => {
     return Object.fromEntries(ids.map(id => [id, at(c.points[id])])) as Joints;
 };
 const remember = (joints: Joints, facing: 1 | -1 = 1, feet = FEET) =>
-    rememberPose(game, 'v', { joints, feet, facing, at: T, shown: 'frame' });
+    rememberPose(game, 'v', { joints: () => joints, feet, facing, at: T, shown: 'frame' });
 const off = (c: Corpse, id: CorpsePointId, p: Vector2, feet = FEET) =>
     Math.hypot(c.points[id].x - feet.x - p.x, c.points[id].y - feet.y - p.y);
 const seeded = (joints: Joints) => {
@@ -54,6 +54,16 @@ describe('a corpse from the last shown pose', () => {
             expect(c.facing).toBe(-1);
             expect(c.shown).toBe('frame');
         }
+    });
+
+    it('a pose with a broken number is not used: the body starts from its stance', () => {
+        const joints = turnedJoints(2);
+        joints.haF.x = NaN;
+        remember(joints);
+        const c = addCorpse(game, death());
+        expect(allFinite(c)).toBe(true);
+        expect(c.shown).toBeUndefined();
+        expect(c.points.head.y).toBeCloseTo(createCorpse(death()).points.head.y);
     });
 
     it('uses a pose once: the next death of the same fighter needs a new one', () => {

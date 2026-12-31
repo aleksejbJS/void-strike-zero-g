@@ -110,7 +110,7 @@ export function createBatch() {
             weapon.fit(carried, basis);
             if (weapon.plane.parent !== model.scene) model.scene.add(weapon.plane);
             const texture = paint(model, basis, { x: -left, y: -top });
-            return { texture, nozzle: basis.nozzle, joints: basis.joints, step: step.frame, carried };
+            return { texture, nozzle: basis.nozzle, joints: model.joints, step: step.frame, carried };
         },
         finish() {
             if (!disposed && next) atlas.source.update();

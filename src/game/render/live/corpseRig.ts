@@ -6,6 +6,7 @@ import type { Bone } from 'three';
 import type { Vector2 } from '../../../types';
 import type { Joints } from '../../systems/ragdoll/lastPose';
 import { ARM_SIDE, LEG_SIDE } from './joints';
+import type { JointReader } from './joints';
 import { normal, rotateWorld } from './rig';
 import type { Rig } from './rig';
 
@@ -36,14 +37,12 @@ const palmHold = (rig: Rig, side: string) => {
 
 /**
  * Turns the rig, posed as the fighter was last shown, onto `target` (rig units, facing right, y down), parents
- * first. `read` gives the rig's joints as they are now.
+ * first. `read` gives a joint of the rig as it is now.
  */
-export const poseCorpseRig = (rig: Rig, target: Joints, read: () => Joints): void => {
+export const poseCorpseRig = (rig: Rig, target: Joints, read: JointReader): void => {
     const palms = ['L', 'R'].map(side => palmHold(rig, side));
-    let now = read();
-    turn(rig.Hips, between(now.hip, now.neck, target.hip, target.neck));
-    now = read();
-    turn(rig.Neck, between(now.neck, now.head, target.neck, target.head));
+    turn(rig.Hips, between(read('hip'), read('neck'), target.hip, target.neck));
+    turn(rig.Neck, between(read('neck'), read('head'), target.neck, target.head));
     for (const s of ['F', 'B'] as const) {
         const limbs = [
             { bones: ['Thigh', 'Calf', 'Knee'], side: LEG_SIDE[s], points: ['hip', `kn${s}`, `an${s}`] },
@@ -52,10 +51,8 @@ export const poseCorpseRig = (rig: Rig, target: Joints, read: () => Joints): voi
         for (const { bones, side, points: [root, joint, end] } of limbs) {
             const [upper, lower, cap] = bones.map(name => rig[name + side] as Bone | undefined);
             if (!upper || !lower) throw Error('Missing limb ' + bones[0] + side);
-            now = read();
-            turn(upper, between(now[root], now[joint], target[root], target[joint]));
-            now = read();
-            const bend = between(now[joint], now[end], target[joint], target[end]);
+            turn(upper, between(read(root), read(joint), target[root], target[joint]));
+            const bend = between(read(joint), read(end), target[joint], target[end]);
             turn(lower, bend);
             if (cap) turn(cap, bend / 2); // a knee or elbow pad sits halfway into the bend
         }
