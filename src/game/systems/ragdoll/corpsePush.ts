@@ -2,7 +2,9 @@
 // Pure math on the corpse data, display side only (from EFFECT explosion events).
 
 import { Corpse } from './corpseBody';
-import { fitSpeedCap, kick, MOCKUP_VELOCITY } from './corpseLaunch';
+import { kick } from './corpseKick';
+import { fitSpeedCap } from './corpseLaunch';
+import { MOCKUP_VELOCITY } from './corpseScale';
 
 /** An explosion pushes corpse points within this radius × its size, fading to nothing at the edge. */
 const PUSH_RADIUS = 150;

@@ -7,6 +7,7 @@ import { Corpse, CorpseLink, CorpsePoint, CorpsePointId } from './corpseBody';
 import { collideCorpsePoint, creepCorpsePoint, nearestCorpseContact } from './corpseContact';
 import { activeHinges, bendHinges } from './corpseHinge';
 import { corpseContactRadii } from './corpseRadii';
+import { slump } from './corpseSlump';
 import { tickShare } from './corpseTempo';
 
 /**
@@ -83,7 +84,7 @@ export const stepCorpseAmong = (c: Corpse, platforms: Platform[]): void => {
     const stuck = points.map(p => platforms.find(r => nearestCorpseContact(p, r) !== null));
     const from = points.map(p => ({ x: p.x, y: p.y }));
     // Between ticks a point's velocity is per tick of the body's own time; within one it is what the point really moves
-    const share = tickShare(c), gravity = CORPSE_GRAVITY * share * share, keep = DAMPING ** share;
+    const share = tickShare(c.age), gravity = CORPSE_GRAVITY * share * share, keep = DAMPING ** share;
     points.forEach((p, i) => {
         if (radii || p.supported !== undefined) p.supported = false;
         let vx = (p.x - p.px) * keep, vy = (p.y - p.py) * keep;
@@ -110,6 +111,7 @@ export const stepCorpseAmong = (c: Corpse, platforms: Platform[]): void => {
     }
     for (const p of landed) settle(p, gravity);
     if (share !== 1) for (const p of points) { p.px = p.x - (p.x - p.px) / share; p.py = p.y - (p.y - p.py) / share; }
+    slump(c, landed);
     c.age++;
 };
 

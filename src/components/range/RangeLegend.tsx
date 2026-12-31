@@ -14,7 +14,6 @@ export const RangeLegend: React.FC<{ range: RangeState }> = ({ range }) => (
             <li>1–9 weapons</li>
             <li>{`C stance: ${range.stance}`}</li>
             <li>{`M motion: ${range.motion}`}</li>
-            <li>{`B body speed: ${Math.round(range.bodyTempo * 100)}%`}</li>
             <li>{`K armour: ${onOff(range.armored)}`}</li>
             <li>{`H hit zones: ${onOff(range.showHitZones)}`}</li>
             <li>R reset</li>

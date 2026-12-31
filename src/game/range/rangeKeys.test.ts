@@ -46,15 +46,6 @@ describe('applyRangeKey', () => {
         expect(seen).toEqual(['run', 'jump', 'jet', 'still']);
     });
 
-    it('B steps the speed of falling bodies: as now, middle, slow, as now', () => {
-        const range = createRangeState();
-        const seen = ['KeyB', 'KeyB', 'KeyB'].map(code => {
-            expect(applyRangeKey(code, range)).toBe(true);
-            return range.bodyTempo;
-        });
-        expect(seen).toEqual([0.7, 0.55, 1]);
-    });
-
     it('does not handle any other key and changes nothing', () => {
         const range = createRangeState();
         for (const code of ['KeyW', 'Escape', 'Space', 'KeyX', 'c', 'Digit1']) {
